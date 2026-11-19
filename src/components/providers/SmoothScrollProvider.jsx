@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { usePathname } from "next/navigation";
 import Lenis from "lenis";
 
 /**
@@ -10,8 +11,11 @@ import Lenis from "lenis";
  */
 export default function SmoothScrollProvider({ children }) {
   const lenisRef = useRef(null);
+  const pathname = usePathname();
 
   useEffect(() => {
+    if (pathname?.startsWith("/admin")) return;
+
     // Initialize Lenis
     const lenis = new Lenis({
       duration: 1.2,
@@ -28,20 +32,22 @@ export default function SmoothScrollProvider({ children }) {
     lenisRef.current = lenis;
 
     // RAF Loop
+    let rafId;
     function raf(time) {
       lenis.raf(time);
-      requestAnimationFrame(raf);
+      rafId = requestAnimationFrame(raf);
     }
 
-    requestAnimationFrame(raf);
+    rafId = requestAnimationFrame(raf);
 
     // Cleanup
     return () => {
+      cancelAnimationFrame(rafId);
       lenis.destroy();
       lenisRef.current = null;
       delete window.lenis;
     };
-  }, []);
+  }, [pathname]);
 
   return <>{children}</>;
 }
