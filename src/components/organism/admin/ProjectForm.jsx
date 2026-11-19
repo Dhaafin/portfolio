@@ -12,12 +12,20 @@ import {
 } from "@/app/admin/(dashboard)/projects/actions";
 import ImageUploader from "./ImageUploader";
 
-const projectSchema = z.z.object({
-  title: z.z.string().min(1, "Title is required"),
-  github_url: z.z
+const optionalUrl = z
+  .string()
+  .url("Must be a valid URL")
+  .optional()
+  .or(z.literal(""))
+  .nullable();
+
+const projectSchema = z.object({
+  title: z.string().min(1, "Title is required"),
+  github_url: z
     .string()
     .optional()
-    .or(z.z.literal(""))
+    .or(z.literal(""))
+    .nullable()
     .refine((val) => {
       if (!val) return true;
       const urls = val.split(",").map(u => u.trim()).filter(Boolean);
@@ -30,30 +38,22 @@ const projectSchema = z.z.object({
         }
       });
     }, "Must be valid URL(s) separated by commas"),
-  demo_url: z.z
-    .string()
-    .url("Must be a valid URL")
-    .optional()
-    .or(z.z.literal("")),
-  role: z.z.string().min(1, "Role is required"),
-  year: z.z.string().min(1, "Year is required"),
-  description: z.z
+  demo_url: optionalUrl,
+  role: z.string().min(1, "Role is required"),
+  year: z.string().min(1, "Year is required"),
+  description: z
     .string()
     .min(10, "Description must be at least 10 characters"),
-  details: z.z.string().optional().or(z.z.literal("")),
-  technologies: z.z.string().optional().or(z.z.literal("")),
-  project_type: z.z.string().optional().or(z.z.literal("")),
-  image_url: z.z
-    .string()
-    .url("Must be a valid URL")
-    .optional()
-    .or(z.z.literal("")),
-  order: z.z.number().int().default(0),
-  video_url: z.z.string().url("Must be a valid URL").optional().or(z.z.literal("")),
-  is_published: z.z.boolean().default(false),
-  is_featured: z.z.boolean().default(false),
+  details: z.string().optional().or(z.literal("")).nullable(),
+  technologies: z.string().optional().or(z.literal("")).nullable(),
+  project_type: z.string().optional().or(z.literal("")).nullable(),
+  image_url: optionalUrl,
+  order: z.number().int().default(0),
+  video_url: optionalUrl,
+  is_published: z.boolean().default(false),
+  is_featured: z.boolean().default(false),
 });
- 
+
 export default function ProjectForm({ initialData, id }) {
   const [isPending, setIsPending] = useState(false);
   const [error, setError] = useState(null);
@@ -68,12 +68,22 @@ export default function ProjectForm({ initialData, id }) {
     defaultValues: initialData
       ? {
           ...initialData,
+          title: initialData.title || "",
+          github_url: initialData.github_url || "",
+          demo_url: initialData.demo_url || "",
+          role: initialData.role || "",
+          year: initialData.year || "",
+          description: initialData.description || "",
           technologies: Array.isArray(initialData.technologies)
             ? initialData.technologies.join(", ")
             : initialData.technologies || "",
           details: initialData.details || "",
           project_type: initialData.project_type || "",
+          image_url: initialData.image_url || "",
           video_url: initialData.video_url || "",
+          order: initialData.order ?? 0,
+          is_published: Boolean(initialData.is_published),
+          is_featured: Boolean(initialData.is_featured),
         }
       : {
           title: "",
@@ -99,7 +109,7 @@ export default function ProjectForm({ initialData, id }) {
 
     const formData = new FormData();
     Object.entries(data).forEach(([key, value]) => {
-      formData.append(key, value);
+      formData.append(key, value ?? "");
     });
 
     try {
