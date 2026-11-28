@@ -1,19 +1,20 @@
-import Text from "@/components/atoms/Text";
+import AdminPageHeader from "@/components/organism/admin/shared/AdminPageHeader";
 import ExperienceForm from "../components/ExperienceForm";
 
-export const metadata = { title: "New Experience | Admin" };
+export const metadata = {
+  title: "New experience — Dhaafin",
+  description: "Add a new entry to the career timeline.",
+};
 
 export default function NewExperiencePage() {
   return (
-    <div className="flex flex-col gap-12">
-      <header>
-        <Text className="text-xs tracking-[0.3em] uppercase font-bold text-white/40 mb-2">
-          Creation Terminal
-        </Text>
-        <Text as="h1" className="text-5xl font-black lowercase tracking-tighter">
-          new era<span className="text-accent">.</span>
-        </Text>
-      </header>
+    <div className="flex flex-col gap-section">
+      <AdminPageHeader
+        backHref="/admin/experience"
+        backLabel="Back to experience"
+        title="New experience"
+        description="Add a new role to the career timeline."
+      />
 
       <ExperienceForm />
     </div>

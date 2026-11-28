@@ -2,9 +2,13 @@
 
 import { useState } from "react";
 import Text from "@/components/atoms/Text";
-import { createExperience, updateExperience } from "../actions";
-import { motion } from "framer-motion";
+import Input from "@/components/atoms/Input";
+import Textarea from "@/components/atoms/Textarea";
+import Button from "@/components/atoms/Button";
 import Spinner from "@/components/atoms/Spinner";
+import AdminSection from "@/components/organism/admin/shared/AdminSection";
+import AdminNotice from "@/components/organism/admin/shared/AdminNotice";
+import { createExperience, updateExperience } from "../actions";
 
 const PRESET_COLORS = [
   { name: "Vibrant Blue", value: "hsl(217, 91%, 60%)" },
@@ -32,183 +36,191 @@ const PRESET_COLORS = [
 export default function ExperienceForm({ initialData }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
-  const [selectedColor, setSelectedColor] = useState(initialData?.color || PRESET_COLORS[0].value);
+  const [selectedColor, setSelectedColor] = useState(
+    initialData?.color || PRESET_COLORS[0].value
+  );
 
-  const isEdit = !!initialData;
+  const isEdit = Boolean(initialData);
 
-  async function handleSubmit(e) {
-    e.preventDefault();
+  async function handleSubmit(event) {
+    event.preventDefault();
     setLoading(true);
     setError(null);
 
-    const formData = new FormData(e.target);
-    const result = isEdit 
-      ? await updateExperience(initialData.id, formData)
-      : await createExperience(formData);
+    const formData = new FormData(event.currentTarget);
 
-    if (result?.error) {
-      setError(result.error);
+    try {
+      const result = isEdit
+        ? await updateExperience(initialData.id, formData)
+        : await createExperience(formData);
+
+      if (result?.error) {
+        setError(result.error);
+        setLoading(false);
+      }
+    } catch (err) {
+      if (err?.digest?.startsWith?.("NEXT_REDIRECT")) {
+        throw err;
+      }
+      setError("An unexpected error occurred.");
       setLoading(false);
     }
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-8 max-w-2xl">
-      {error && (
-        <div className="p-4 bg-red-500/10 border border-red-500/20 rounded-xl text-red-500 text-xs">
-          {error}
-        </div>
-      )}
+    <form
+      onSubmit={handleSubmit}
+      className="flex flex-col gap-section max-w-3xl"
+    >
+      {error && <AdminNotice tone="error">{error}</AdminNotice>}
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div className="flex flex-col gap-2">
-          <label className="text-[10px] uppercase tracking-widest font-black text-white/40">Year</label>
-          <input 
-            name="year"
-            defaultValue={initialData?.year}
-            required
-            className="bg-white/5 border border-white/10 rounded-xl p-4 text-sm focus:border-accent outline-none transition-all"
-            placeholder="e.g. 2024"
-          />
-        </div>
-
-        <div className="flex flex-col gap-2">
-          <label className="text-[10px] uppercase tracking-widest font-black text-white/40">Era</label>
-          <input 
-            name="era"
-            defaultValue={initialData?.era}
-            required
-            className="bg-white/5 border border-white/10 rounded-xl p-4 text-sm focus:border-accent outline-none transition-all"
-            placeholder="e.g. present."
-          />
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div className="flex flex-col gap-2">
-          <label className="text-[10px] uppercase tracking-widest font-black text-white/40">Company</label>
-          <input 
+      <AdminSection id="experience-role" title="Role and timeline">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-lg">
+          <Input
+            id="company"
             name="company"
+            label="Company"
             defaultValue={initialData?.company}
+            placeholder="e.g. Astra Dynamic"
             required
-            className="bg-white/5 border border-white/10 rounded-xl p-4 text-sm focus:border-accent outline-none transition-all"
-            placeholder="e.g. Astra Dynamic."
           />
-        </div>
-
-        <div className="flex flex-col gap-2">
-          <label className="text-[10px] uppercase tracking-widest font-black text-white/40">Role</label>
-          <input 
+          <Input
+            id="role"
             name="role"
+            label="Role"
             defaultValue={initialData?.role}
+            placeholder="e.g. Lead frontend engineer"
             required
-            className="bg-white/5 border border-white/10 rounded-xl p-4 text-sm focus:border-accent outline-none transition-all"
-            placeholder="e.g. Lead Frontend Engineer"
           />
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div className="flex flex-col gap-2">
-          <label className="text-[10px] uppercase tracking-widest font-black text-white/40">Period</label>
-          <input 
+          <Input
+            id="year"
+            name="year"
+            label="Year"
+            defaultValue={initialData?.year}
+            placeholder="e.g. 2024"
+            required
+          />
+          <Input
+            id="era"
+            name="era"
+            label="Era"
+            defaultValue={initialData?.era}
+            placeholder="e.g. present"
+            required
+          />
+          <Input
+            id="period"
             name="period"
+            label="Period"
             defaultValue={initialData?.period}
+            placeholder="e.g. 2024 – present"
             required
-            className="bg-white/5 border border-white/10 rounded-xl p-4 text-sm focus:border-accent outline-none transition-all"
-            placeholder="e.g. 2024 — present"
           />
-        </div>
-
-        <div className="flex flex-col gap-2">
-          <label className="text-[10px] uppercase tracking-widest font-black text-white/40">Order (Priority)</label>
-          <input 
+          <Input
+            id="order"
             name="order"
             type="number"
-            defaultValue={initialData?.order || 0}
+            label="Order"
+            defaultValue={initialData?.order ?? 0}
             required
-            className="bg-white/5 border border-white/10 rounded-xl p-4 text-sm focus:border-accent outline-none transition-all"
           />
         </div>
-      </div>
+      </AdminSection>
 
-      <div className="flex flex-col gap-4">
-        <label className="text-[10px] uppercase tracking-widest font-black text-white/40">Era Branding Color</label>
-        <div className="grid grid-cols-5 sm:grid-cols-10 gap-3 p-4 bg-white/2 border border-white/5 rounded-2xl">
-          {PRESET_COLORS.map((color) => (
-            <button
-              key={color.value}
-              type="button"
-              onClick={() => setSelectedColor(color.value)}
-              className="relative w-full aspect-square rounded-lg group transition-all"
-              style={{ backgroundColor: color.value }}
-              title={color.name}
-            >
-              {selectedColor === color.value && (
-                <motion.div 
-                  layoutId="active-color"
-                  className="absolute -inset-1 border-2 border-white rounded-xl z-10"
-                />
-              )}
-              <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity rounded-lg" />
-            </button>
-          ))}
-        </div>
-        <input type="hidden" name="color" value={selectedColor} />
-        <div className="flex items-center gap-3 px-4 py-2 bg-white/5 rounded-xl border border-white/5 self-start">
-          <div className="w-2 h-2 rounded-full" style={{ backgroundColor: selectedColor }} />
-          <Text className="text-[10px] font-mono opacity-50 uppercase">{selectedColor}</Text>
-        </div>
-      </div>
-
-      <div className="flex flex-col gap-2">
-        <label className="text-[10px] uppercase tracking-widest font-black text-white/40">Achievements (One point per line)</label>
-        <textarea 
+      <AdminSection
+        id="experience-details"
+        title="Highlights and skills"
+        className="pt-lg border-t border-light-outline-variant"
+      >
+        <Textarea
+          id="points"
           name="points"
+          label="Achievements"
+          hint="Enter one accomplishment per line."
           defaultValue={initialData?.points?.join("\n")}
-          required
           rows={6}
-          className="bg-white/5 border border-white/10 rounded-xl p-4 text-sm focus:border-accent outline-none transition-all resize-none"
-          placeholder="Developed high-performance visual engines...&#10;Collaborated with cross-functional teams...&#10;Optimized WebGL rendering pipelines..."
-          data-lenis-prevent
-        />
-      </div>
-
-      <div className="flex flex-col gap-2">
-        <label className="text-[10px] uppercase tracking-widest font-black text-white/40">Skills (comma separated)</label>
-        <input 
-          name="skills"
-          defaultValue={initialData?.skills?.join(", ")}
+          placeholder={"Built high-performance web applications...\nLed architecture and design system work..."}
+          className="resize-y"
           required
-          className="bg-white/5 border border-white/10 rounded-xl p-4 text-sm focus:border-accent outline-none transition-all"
-          placeholder="React, Next.js, TypeScript..."
         />
-      </div>
 
-      <div className="flex items-center gap-4 pt-4">
-        <button
+        <Input
+          id="skills"
+          name="skills"
+          label="Skills"
+          hint="Comma-separated list, e.g. React, Next.js, TypeScript."
+          defaultValue={initialData?.skills?.join(", ")}
+          placeholder="React, Next.js, TypeScript"
+          required
+        />
+      </AdminSection>
+
+      <AdminSection
+        id="experience-accent"
+        title="Era marker color"
+        description="Stored on the experience record for archival timeline reference."
+        className="pt-lg border-t border-light-outline-variant"
+      >
+        <div className="grid grid-cols-5 sm:grid-cols-10 gap-sm border border-light-outline-variant bg-light-surface-container-low p-md">
+          {PRESET_COLORS.map((color) => {
+            const isSelected = selectedColor === color.value;
+            return (
+              <button
+                key={color.value}
+                type="button"
+                aria-label={color.name}
+                aria-pressed={isSelected}
+                title={color.name}
+                onClick={() => setSelectedColor(color.value)}
+                style={{ backgroundColor: color.value }}
+                className={[
+                  "w-full aspect-square rounded-none cursor-pointer transition-opacity duration-150 focus-visible:outline focus-visible:outline-1 focus-visible:outline-light-on-surface",
+                  isSelected
+                    ? "outline outline-2 outline-offset-2 outline-light-on-surface"
+                    : "opacity-80 hover:opacity-100",
+                ].join(" ")}
+              />
+            );
+          })}
+        </div>
+
+        <input type="hidden" name="color" value={selectedColor} />
+
+        <div className="flex items-center gap-sm">
+          <span
+            aria-hidden="true"
+            className="w-3 h-3 border border-light-outline-variant shrink-0"
+            style={{ backgroundColor: selectedColor }}
+          />
+          <Text as="span" variant="body-sm" tone="light-muted" tabular>
+            {selectedColor}
+          </Text>
+        </div>
+      </AdminSection>
+
+      <div className="pt-lg border-t border-light-outline-variant flex flex-wrap items-center gap-sm">
+        <Button
           type="submit"
+          variant="solid"
+          tone="light"
           disabled={loading}
-          className="px-12 py-4 rounded-full bg-white text-black text-xs font-black uppercase tracking-widest hover:scale-105 active:scale-95 transition-all disabled:opacity-50 flex items-center justify-center gap-2"
+          className="gap-sm"
         >
           {loading ? (
             <>
-              <Spinner size="xs" color="black" />
-              <span>Syncing...</span>
+              <Spinner size="xs" tone="dark" />
+              <span>Saving...</span>
             </>
           ) : isEdit ? (
-            "Update Era"
+            "Update experience"
           ) : (
-            "Initialize Era"
+            "Create experience"
           )}
-        </button>
-        <button
-          type="button"
-          onClick={() => window.history.back()}
-          className="px-8 py-4 rounded-full bg-white/5 text-white/40 text-xs font-black uppercase tracking-widest hover:bg-white/10 transition-all"
-        >
+        </Button>
+
+        <Button href="/admin/experience" variant="outline" tone="light">
           Cancel
-        </button>
+        </Button>
       </div>
     </form>
   );
