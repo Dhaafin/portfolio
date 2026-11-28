@@ -1,12 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { login } from "./actions";
-import Text from "@/components/atoms/Text";
 import Spinner from "@/components/atoms/Spinner";
 
 export default function LoginPage() {
   const [isPending, setIsPending] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState(null);
 
   const handleSubmit = async (event) => {
@@ -24,77 +25,98 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#050505] flex items-center justify-center p-6">
-      <div className="w-full max-w-md bg-white/2 border border-white/5 backdrop-blur-3xl rounded-4xl p-12 flex flex-col gap-8 shadow-2xl relative overflow-hidden">
-        {/* Background Ambient Glow */}
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-64 h-64 bg-primary/10 blur-[100px] pointer-events-none" />
-
-        <header className="text-center">
-          <Text className="text-xs tracking-[0.4em] uppercase font-bold text-white/30 mb-2">
-            Authentication
-          </Text>
-          <Text
-            as="h1"
-            className="text-4xl font-black lowercase tracking-tighter"
-          >
-            control center<span className="text-primary">.</span>
-          </Text>
+    <div className="min-h-screen bg-[#07090E] text-foreground flex items-center justify-center px-4 py-12">
+      <div className="w-full max-w-[360px] flex flex-col gap-6">
+        <header>
+          <h1 className="text-xl font-medium tracking-tight text-white">
+            Sign in
+          </h1>
+          <p className="text-xs text-muted mt-1">
+            Portfolio admin
+          </p>
         </header>
 
-        <form onSubmit={handleSubmit} className="flex flex-col gap-6">
+        <form
+          onSubmit={handleSubmit}
+          className="rounded-xl border border-white/10 bg-white/[0.02] p-6 flex flex-col gap-4"
+        >
           {error && (
-            <div className="p-4 bg-red-500/10 border border-red-500/20 rounded-xl text-red-500 text-[10px] font-bold uppercase tracking-widest text-center">
+            <div
+              role="alert"
+              className="px-3.5 py-2.5 rounded-lg bg-red-500/10 border border-red-500/20 text-red-400 text-xs"
+            >
               {error}
             </div>
           )}
 
-          <div className="flex flex-col gap-2">
-            <label className="text-[10px] uppercase tracking-widest text-white/40 font-bold ml-1">
-              Email Address
+          <div className="flex flex-col gap-1.5">
+            <label
+              htmlFor="email"
+              className="text-xs text-white/70 font-normal"
+            >
+              Username
             </label>
             <input
+              id="email"
               name="email"
-              type="email"
+              type="text"
+              autoComplete="username"
+              autoFocus
               required
-              placeholder="admin@antigravity.io"
-              className="w-full bg-white/5 border border-white/10 rounded-2xl px-6 py-4 text-sm focus:outline-none focus:border-primary/50 transition-all"
+              className="w-full h-10 bg-white/[0.03] border border-white/10 rounded-lg px-3.5 text-sm text-white placeholder:text-white/25 focus:outline-none focus:border-white/30 transition-colors"
             />
           </div>
 
-          <div className="flex flex-col gap-2">
-            <label className="text-[10px] uppercase tracking-widest text-white/40 font-bold ml-1">
-              Secret Key
+          <div className="flex flex-col gap-1.5">
+            <label
+              htmlFor="password"
+              className="text-xs text-white/70 font-normal"
+            >
+              Password
             </label>
-            <input
-              name="password"
-              type="password"
-              required
-              placeholder="••••••••"
-              className="w-full bg-white/5 border border-white/10 rounded-2xl px-6 py-4 text-sm focus:outline-none focus:border-primary/50 transition-all"
-            />
+            <div className="relative">
+              <input
+                id="password"
+                name="password"
+                type={showPassword ? "text" : "password"}
+                autoComplete="current-password"
+                required
+                className="w-full h-10 bg-white/[0.03] border border-white/10 rounded-lg pl-3.5 pr-14 text-sm text-white placeholder:text-white/25 focus:outline-none focus:border-white/30 transition-colors"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                className="absolute inset-y-0 right-0 px-3 text-xs text-muted hover:text-white transition-colors cursor-pointer"
+              >
+                {showPassword ? "Hide" : "Show"}
+              </button>
+            </div>
           </div>
 
           <button
             type="submit"
             disabled={isPending}
-            className="mt-4 w-full py-5 rounded-full bg-white text-black text-xs font-black uppercase tracking-[0.3em] hover:scale-[1.02] active:scale-95 disabled:opacity-50 disabled:scale-100 transition-all duration-300 flex items-center justify-center gap-2 cursor-pointer"
+            className="mt-2 w-full h-10 rounded-lg bg-white text-black text-xs font-medium hover:bg-neutral-200 disabled:opacity-50 transition-colors flex items-center justify-center gap-2 cursor-pointer"
           >
             {isPending ? (
               <>
                 <Spinner size="xs" color="black" />
-                <span>Establishing Link...</span>
+                <span>Signing in...</span>
               </>
             ) : (
-              "Enter Void"
+              "Sign in"
             )}
           </button>
         </form>
 
-        <footer className="text-center">
-          <Text className="text-[10px] tracking-widest text-white/20 uppercase font-bold">
-            Authorized Personnel Only
-          </Text>
-        </footer>
+        <div>
+          <Link
+            href="/"
+            className="text-xs text-muted/70 hover:text-white transition-colors"
+          >
+            ← Back to site
+          </Link>
+        </div>
       </div>
     </div>
   );

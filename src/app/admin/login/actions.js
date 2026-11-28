@@ -10,7 +10,7 @@ export async function login(formData) {
   const password = formData.get("password");
 
   if (!username || !password) {
-    return { error: "Username dan password wajib diisi" };
+    return { error: "Username and password are required." };
   }
 
   // Calculate high-security PBKDF2 hash using ADMIN_SECRET_KEY as salt
@@ -20,7 +20,7 @@ export async function login(formData) {
   const correctHash = process.env.ADMIN_PASSWORD_HASH;
 
   if (username !== correctUsername || inputHash !== correctHash) {
-    return { error: "Username atau password salah" };
+    return { error: "Invalid username or password." };
   }
 
   // Create JWT session
