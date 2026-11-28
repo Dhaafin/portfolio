@@ -1,148 +1,161 @@
 "use client";
 
-import { useState } from "react";
-import Link from "next/link";
+import { useState, useEffect, useCallback } from "react";
+import { useFormStatus } from "react-dom";
 import { usePathname } from "next/navigation";
+import { ADMIN_NAV_ITEMS } from "@/config/navigation.config";
+import Text from "@/components/atoms/Text";
+import Button from "@/components/atoms/Button";
+import Spinner from "@/components/atoms/Spinner";
+import BrandWordmark from "@/components/organism/header/molecules/BrandWordmark";
+
+function isAdminItemActive(item, pathname) {
+  if (!pathname) return false;
+  if (item.exact) return pathname === item.href;
+  if (!item.matchPrefix) return pathname === item.href;
+  return (
+    pathname === item.matchPrefix ||
+    pathname.startsWith(`${item.matchPrefix}/`)
+  );
+}
+
+function SignOutButton() {
+  const { pending } = useFormStatus();
+
+  return (
+    <Button
+      type="submit"
+      variant="outline"
+      tone="dark"
+      disabled={pending}
+      className="w-full gap-sm"
+    >
+      {pending ? (
+        <>
+          <Spinner size="xs" tone="dark" />
+          <span>Signing out...</span>
+        </>
+      ) : (
+        "Sign out"
+      )}
+    </Button>
+  );
+}
 
 export default function AdminSidebar({ logoutAction }) {
   const [isOpen, setIsOpen] = useState(false);
   const pathname = usePathname();
 
-  const toggleSidebar = () => setIsOpen(!isOpen);
+  const openSidebar = useCallback(() => setIsOpen(true), []);
+  const closeSidebar = useCallback(() => setIsOpen(false), []);
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") {
+        closeSidebar();
+      }
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [isOpen, closeSidebar]);
 
   return (
     <>
-      {/* Mobile Toggle */}
-      <button
-        onClick={toggleSidebar}
-        className="fixed top-6 right-6 z-[100] md:hidden w-10 h-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center backdrop-blur-xl cursor-pointer"
-        aria-label="Toggle navigation"
-      >
-        <span className={`text-sm transition-transform duration-300 ${isOpen ? "rotate-45" : ""}`}>
-          {isOpen ? "✕" : "☰"}
-        </span>
-      </button>
-
-      {/* Sidebar Overlay / Static Desktop Sidebar */}
-      <aside
-        className={`
-          fixed inset-y-0 left-0 z-[90] w-64 border-r border-white/10 bg-neutral-950/90 backdrop-blur-3xl flex flex-col p-6
-          transition-transform duration-300 ease-in-out md:translate-x-0 md:sticky md:top-0 md:h-screen shrink-0
-          ${isOpen ? "translate-x-0" : "-translate-x-full"}
-        `}
-      >
-        {/* Brand Header (Simple, Non-bold) */}
-        <div className="mb-8 flex items-center justify-between pb-4 border-b border-white/5">
-          <div>
-            <h1 className="text-sm font-medium tracking-tight text-white">
-              Portfolio Admin
-            </h1>
-            <p className="text-[11px] text-muted/60 font-normal mt-0.5">
-              Control Panel
-            </p>
-          </div>
-          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+      {/* Mobile Top Bar */}
+      <header className="md:hidden shrink-0 bg-dark-surface text-dark-on-surface border-b border-dark-outline-variant px-md py-md flex items-baseline justify-between">
+        <div className="flex items-baseline gap-sm">
+          <BrandWordmark href="/admin" tone="dark" onClick={closeSidebar} />
+          <Text as="span" variant="body-sm" tone="dark-muted">
+            Portfolio desk
+          </Text>
         </div>
 
-        {/* Navigation (Pure text, no icons, non-bold) */}
-        <nav className="flex-1 flex flex-col gap-1 overflow-y-auto">
-          <AdminNavLink
-            href="/admin"
-            label="Overview"
-            active={pathname === "/admin"}
-            onClick={() => setIsOpen(false)}
-          />
-          <AdminNavLink
-            href="/admin/projects"
-            label="Projects"
-            active={pathname.startsWith("/admin/projects")}
-            onClick={() => setIsOpen(false)}
-          />
-          <AdminNavLink
-            href="/admin/experience"
-            label="Experience"
-            active={pathname.startsWith("/admin/experience")}
-            onClick={() => setIsOpen(false)}
-          />
-          <AdminNavLink
-            href="/admin/certifications"
-            label="Certifications"
-            active={pathname.startsWith("/admin/certifications")}
-            onClick={() => setIsOpen(false)}
-          />
-          <AdminNavLink
-            href="/admin/documents"
-            label="Documents"
-            active={pathname.startsWith("/admin/documents")}
-            onClick={() => setIsOpen(false)}
-          />
-          <AdminNavLink
-            href="/admin/analytics"
-            label="Analytics"
-            active={pathname.startsWith("/admin/analytics")}
-            onClick={() => setIsOpen(false)}
-          />
-          <AdminNavLink
-            href="/admin/chat-logs"
-            label="Chat Logs"
-            active={pathname.startsWith("/admin/chat-logs")}
-            onClick={() => setIsOpen(false)}
-          />
-          <AdminNavLink
-            href="/admin/settings"
-            label="Settings"
-            active={pathname === "/admin/settings"}
-            onClick={() => setIsOpen(false)}
-          />
+        <Button
+          variant="tertiary"
+          tone="dark"
+          onClick={openSidebar}
+          aria-expanded={isOpen}
+          aria-controls="admin-sidebar"
+        >
+          Menu
+        </Button>
+      </header>
+
+      {/* Sidebar Drawer (Mobile) / Static Rail (Desktop) */}
+      <aside
+        id="admin-sidebar"
+        aria-label="Portfolio desk sidebar"
+        className={`fixed inset-y-0 left-0 z-[90] w-64 bg-dark-surface text-dark-on-surface border-r border-dark-outline-variant flex flex-col px-lg py-xl shrink-0 transition-transform duration-200 ease-sheet-enter md:translate-x-0 md:sticky md:top-0 md:h-screen ${
+          isOpen ? "translate-x-0" : "-translate-x-full"
+        }`}
+      >
+        {/* Brand Header */}
+        <div className="pb-lg mb-lg border-b border-dark-outline-variant flex items-start justify-between gap-sm">
+          <div className="flex flex-col gap-xs">
+            <BrandWordmark href="/admin" tone="dark" onClick={closeSidebar} />
+            <Text as="p" variant="body-sm" tone="dark-muted">
+              Portfolio desk
+            </Text>
+          </div>
+
+          <Button
+            variant="tertiary"
+            tone="dark"
+            onClick={closeSidebar}
+            className="md:hidden"
+          >
+            Close
+          </Button>
+        </div>
+
+        {/* Navigation */}
+        <nav
+          aria-label="Admin navigation"
+          className="flex-1 flex flex-col gap-xs overflow-y-auto"
+        >
+          {ADMIN_NAV_ITEMS.map((item) => (
+            <Button
+              key={item.href}
+              href={item.href}
+              variant="nav"
+              tone="dark"
+              active={isAdminItemActive(item, pathname)}
+              onClick={closeSidebar}
+            >
+              {item.label}
+            </Button>
+          ))}
         </nav>
 
         {/* Footer Actions */}
-        <div className="mt-auto pt-6 border-t border-white/10 flex flex-col gap-2.5">
-          <Link
+        <div className="mt-auto pt-lg border-t border-dark-outline-variant flex flex-col gap-sm">
+          <Button
             href="/"
-            onClick={() => setIsOpen(false)}
-            className="w-full py-2.5 rounded-lg bg-white text-black hover:bg-neutral-200 text-xs font-medium text-center transition-colors"
+            variant="solid"
+            tone="dark"
+            onClick={closeSidebar}
+            className="w-full"
           >
-            Back to homepage
-          </Link>
+            Back to site
+          </Button>
 
           <form action={logoutAction}>
-            <button
-              type="submit"
-              className="w-full py-2.5 rounded-lg border border-white/10 bg-white/2 hover:bg-red-500/10 hover:border-red-500/20 text-xs font-normal text-muted hover:text-red-400 transition-all cursor-pointer"
-            >
-              Sign Out
-            </button>
+            <SignOutButton />
           </form>
         </div>
       </aside>
 
-      {/* Backdrop for mobile */}
+      {/* Mobile Scrim */}
       {isOpen && (
         <div
-          onClick={toggleSidebar}
-          className="fixed inset-0 z-[80] bg-black/60 backdrop-blur-sm md:hidden animate-in fade-in duration-300"
+          onClick={closeSidebar}
+          aria-hidden="true"
+          className="fixed inset-0 z-[80] bg-dark-surface/75 md:hidden"
         />
       )}
     </>
-  );
-}
-
-function AdminNavLink({ href, label, active, onClick }) {
-  return (
-    <Link
-      href={href}
-      onClick={onClick}
-      className={`
-        flex items-center px-3.5 py-2 rounded-lg transition-colors duration-200 text-xs tracking-wide
-        ${
-          active
-            ? "bg-white/10 text-white font-medium border border-white/10"
-            : "text-muted hover:text-white hover:bg-white/5 font-normal"
-        }
-      `}
-    >
-      <span>{label}</span>
-    </Link>
   );
 }

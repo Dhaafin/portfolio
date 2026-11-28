@@ -16,7 +16,7 @@ export default async function AdminLayout({ children }) {
       <AdminSidebar logoutAction={logout} />
 
       {/* Main Content Area (Independent Scroll - Sidebar never scrolls) */}
-      <main data-lenis-prevent className="flex-1 h-screen overflow-y-auto p-6 sm:p-10 md:p-12">
+      <main data-lenis-prevent className="flex-1 min-h-0 md:h-screen overflow-y-auto p-6 sm:p-10 md:p-12">
         <div className="max-w-5xl mx-auto">{children}</div>
       </main>
     </div>
