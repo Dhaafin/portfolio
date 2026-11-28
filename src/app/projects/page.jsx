@@ -1,4 +1,4 @@
-import EditorialProjectsOrganism from "@/components/organism/projects/EditorialProjectsOrganism";
+import ProjectsOrganism from "@/components/organism/projects/ProjectsOrganism";
 import { getAllProjects } from "@/services/projects";
 
 export const metadata = {
@@ -13,5 +13,5 @@ export default async function ProjectsPage() {
     (project) => project.is_published !== false
   );
 
-  return <EditorialProjectsOrganism projects={publishedProjects} />;
+  return <ProjectsOrganism projects={publishedProjects} />;
 }

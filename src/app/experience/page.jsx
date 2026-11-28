@@ -1,4 +1,4 @@
-import EditorialExperienceOrganism from "@/components/organism/experience/EditorialExperienceOrganism";
+import ExperienceOrganism from "@/components/organism/experience/ExperienceOrganism";
 import { getAllExperiences } from "@/services/experiences";
 
 export const metadata = {
@@ -10,5 +10,5 @@ export const metadata = {
 export default async function ExperiencePage() {
   const experiences = await getAllExperiences();
 
-  return <EditorialExperienceOrganism experiences={experiences || []} />;
+  return <ExperienceOrganism experiences={experiences || []} />;
 }
