@@ -1,23 +1,29 @@
 "use server";
 
-import { db } from "@/lib/db/index.js";
-import { documents } from "@/lib/db/schema.js";
-import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { getAdminSession } from "@/lib/adminSession.js";
+import {
+  createDocumentRecord,
+  deleteDocumentRecord,
+  updateDocumentRecord,
+} from "@/services/documents.js";
 
-export async function createDocument(formData) {
-  const id = crypto.randomUUID();
-
-  const docData = {
-    id,
+function parseDocumentFormData(formData) {
+  return {
     title: formData.get("title"),
     content: formData.get("content"),
     category: formData.get("category") || "general",
   };
+}
+
+export async function createDocument(formData) {
+  if (!(await getAdminSession())) {
+    return { error: "Unauthorized" };
+  }
 
   try {
-    await db.insert(documents).values(docData);
+    await createDocumentRecord(parseDocumentFormData(formData));
   } catch (error) {
     console.error("Error creating document:", error);
     return { error: error.message };
@@ -28,14 +34,12 @@ export async function createDocument(formData) {
 }
 
 export async function updateDocument(id, formData) {
-  const docData = {
-    title: formData.get("title"),
-    content: formData.get("content"),
-    category: formData.get("category") || "general",
-  };
+  if (!(await getAdminSession())) {
+    return { error: "Unauthorized" };
+  }
 
   try {
-    await db.update(documents).set(docData).where(eq(documents.id, id));
+    await updateDocumentRecord(id, parseDocumentFormData(formData));
   } catch (error) {
     console.error("Error updating document:", error);
     return { error: error.message };
@@ -46,8 +50,12 @@ export async function updateDocument(id, formData) {
 }
 
 export async function deleteDocument(id) {
+  if (!(await getAdminSession())) {
+    return { error: "Unauthorized" };
+  }
+
   try {
-    await db.delete(documents).where(eq(documents.id, id));
+    await deleteDocumentRecord(id);
   } catch (error) {
     console.error("Error deleting document:", error);
     return { error: error.message };

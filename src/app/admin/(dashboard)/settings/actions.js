@@ -1,22 +1,28 @@
 "use server";
 
 import { put } from "@vercel/blob";
-import { updateAISettings } from "@/services/aiSettings.js";
 import { revalidatePath } from "next/cache";
+import { getAdminSession } from "@/lib/adminSession.js";
+import { updateAISettings } from "@/services/aiSettings.js";
 
 export async function updateAISettingsAction(formData) {
+  if (!(await getAdminSession())) {
+    return { error: "Unauthorized" };
+  }
+
   try {
     const is_enabled = formData.get("is_enabled") === "true";
     const model = formData.get("model")?.toString();
     const temperatureRaw = formData.get("temperature");
-    const temperature = temperatureRaw !== null ? parseFloat(temperatureRaw.toString()) : 0.7;
+    const temperature =
+      temperatureRaw !== null ? parseFloat(temperatureRaw.toString()) : 0.7;
     const system_prompt = formData.get("system_prompt")?.toString() || null;
 
     if (!model || !model.trim()) {
       return { error: "Model name is required" };
     }
 
-    const updated = await updateAISettings({
+    await updateAISettings({
       is_enabled,
       model,
       temperature,
@@ -34,6 +40,10 @@ export async function updateAISettingsAction(formData) {
 }
 
 export async function uploadCV(formData) {
+  if (!(await getAdminSession())) {
+    return { error: "Unauthorized" };
+  }
+
   const file = formData.get("file");
 
   if (!file || file.size === 0) {

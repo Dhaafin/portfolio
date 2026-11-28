@@ -1,94 +1,99 @@
 "use server";
 
-import { db } from "@/lib/db/index.js";
-import { certifications } from "@/lib/db/schema.js";
-import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { getAdminSession } from "@/lib/adminSession.js";
+import {
+  createCertificationRecord,
+  deleteCertificationRecord,
+  reorderCertificationRecords,
+  updateCertificationRecord,
+} from "@/services/certifications.js";
 
-export async function createCertification(formData) {
-  const id = crypto.randomUUID();
-  const skillsString = formData.get("skills") || "";
-  const skillsArray = skillsString.split(",").map(s => s.trim()).filter(Boolean);
+function parseCertificationFormData(formData) {
+  const skillsRaw = formData.get("skills") || "";
+  const skills = skillsRaw
+    .toString()
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
 
-  const certData = {
-    id,
+  return {
     title: formData.get("title"),
     issuer: formData.get("issuer"),
     issuer_short: formData.get("issuer_short") || null,
     issue_date: formData.get("issue_date") || null,
     credential_url: formData.get("credential_url") || null,
     color: formData.get("color") || "#60A5FA",
-    skills: skillsArray,
+    skills,
     order: parseInt(formData.get("order") || "0", 10),
   };
+}
+
+function revalidateCertificationPaths() {
+  revalidatePath("/");
+  revalidatePath("/admin/certifications");
+  revalidatePath("/certifications");
+}
+
+export async function createCertification(formData) {
+  if (!(await getAdminSession())) {
+    return { error: "Unauthorized" };
+  }
 
   try {
-    await db.insert(certifications).values(certData);
+    await createCertificationRecord(parseCertificationFormData(formData));
   } catch (error) {
     console.error("Error creating certification:", error);
     return { error: error.message };
   }
 
-  revalidatePath("/");
-  revalidatePath("/admin/certifications");
-  revalidatePath("/certifications");
+  revalidateCertificationPaths();
   redirect("/admin/certifications");
 }
 
 export async function updateCertification(id, formData) {
-  const skillsString = formData.get("skills") || "";
-  const skillsArray = skillsString.split(",").map(s => s.trim()).filter(Boolean);
-
-  const certData = {
-    title: formData.get("title"),
-    issuer: formData.get("issuer"),
-    issuer_short: formData.get("issuer_short") || null,
-    issue_date: formData.get("issue_date") || null,
-    credential_url: formData.get("credential_url") || null,
-    color: formData.get("color") || "#60A5FA",
-    skills: skillsArray,
-    order: parseInt(formData.get("order") || "0", 10),
-  };
+  if (!(await getAdminSession())) {
+    return { error: "Unauthorized" };
+  }
 
   try {
-    await db.update(certifications).set(certData).where(eq(certifications.id, id));
+    await updateCertificationRecord(id, parseCertificationFormData(formData));
   } catch (error) {
     console.error("Error updating certification:", error);
     return { error: error.message };
   }
 
-  revalidatePath("/");
-  revalidatePath("/admin/certifications");
-  revalidatePath("/certifications");
+  revalidateCertificationPaths();
   redirect("/admin/certifications");
 }
 
 export async function deleteCertification(id) {
+  if (!(await getAdminSession())) {
+    return { error: "Unauthorized" };
+  }
+
   try {
-    await db.delete(certifications).where(eq(certifications.id, id));
+    await deleteCertificationRecord(id);
   } catch (error) {
     console.error("Error deleting certification:", error);
     return { error: error.message };
   }
 
-  revalidatePath("/");
-  revalidatePath("/admin/certifications");
-  revalidatePath("/certifications");
+  revalidateCertificationPaths();
 }
 
 export async function reorderCertifications(items) {
-  try {
-    await Promise.all(
-      items.map(({ id, order }) =>
-        db.update(certifications).set({ order }).where(eq(certifications.id, id))
-      )
-    );
-  } catch (error) {
-    console.error("Error reordering certifications:", error);
+  if (!(await getAdminSession())) {
+    return { error: "Unauthorized" };
   }
 
-  revalidatePath("/");
-  revalidatePath("/admin/certifications");
-  revalidatePath("/certifications");
+  try {
+    await reorderCertificationRecords(items);
+  } catch (error) {
+    console.error("Error reordering certifications:", error);
+    return { error: error.message };
+  }
+
+  revalidateCertificationPaths();
 }

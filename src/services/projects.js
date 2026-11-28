@@ -1,17 +1,39 @@
 import { db } from "@/lib/db/index.js";
+import { projects } from "@/lib/db/schema.js";
+import { eq } from "drizzle-orm";
 
 export async function getLandingProjects() {
   return db.query.projects.findMany({
-    where: (projects, { and, eq }) => and(
-      eq(projects.is_featured, true)
-    ),
-    orderBy: (projects, { asc }) => [asc(projects.order)],
+    where: (table, { and, eq }) => and(eq(table.is_featured, true)),
+    orderBy: (table, { asc }) => [asc(table.order)],
     limit: 3,
   });
 }
 
 export async function getAllProjects() {
   return db.query.projects.findMany({
-    orderBy: (projects, { asc }) => [asc(projects.order)],
+    orderBy: (table, { asc }) => [asc(table.order)],
   });
+}
+
+export async function createProjectRecord(data) {
+  const id = crypto.randomUUID();
+  await db.insert(projects).values({ id, ...data });
+  return id;
+}
+
+export async function updateProjectRecord(id, data) {
+  await db.update(projects).set(data).where(eq(projects.id, id));
+}
+
+export async function deleteProjectRecord(id) {
+  await db.delete(projects).where(eq(projects.id, id));
+}
+
+export async function reorderProjectRecords(items) {
+  await Promise.all(
+    items.map(({ id, order }) =>
+      db.update(projects).set({ order }).where(eq(projects.id, id))
+    )
+  );
 }
