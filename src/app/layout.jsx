@@ -1,9 +1,19 @@
 import "./globals.css";
-import { Inter, Jost, Cormorant_Garamond } from "next/font/google";
-import Navbar from "@/components/organism/molecules/Navbar";
+import { Inter, Jost, Cormorant_Garamond, Newsreader } from "next/font/google";
+import SiteHeader from "@/components/organism/header/SiteHeader";
 import Footer from "@/components/organism/molecules/Footer";
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
+const inter = Inter({
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  variable: "--font-inter",
+});
+const newsreader = Newsreader({
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  style: ["normal", "italic"],
+  variable: "--font-newsreader",
+});
 const jost = Jost({ subsets: ["latin"], variable: "--font-jost" });
 const cormorant = Cormorant_Garamond({
   subsets: ["latin"],
@@ -18,17 +28,18 @@ import ChatbotWidget from "@/components/organism/chat/ChatbotWidget";
 export const metadata = {
   title: "Dhaafin | Full-stack Developer",
   description:
-    "Specializing in building state-of-the-art web applications with a focus on design and performance.",
+    "Software engineer and full-stack developer based in Bandung — selected work, experience, and notes.",
 };
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en">
-      <body
-        className={`${inter.variable} ${jost.variable} ${cormorant.variable} font-sans bg-mesh min-h-screen selection:bg-accent/30 flex flex-col`}
-      >
+    <html
+      lang="en"
+      className={`${inter.variable} ${newsreader.variable} ${jost.variable} ${cormorant.variable}`}
+    >
+      <body className="font-sans antialiased bg-mesh min-h-screen selection:bg-dark-outline/40 flex flex-col">
         <SmoothScrollProvider>
-          <Navbar />
+          <SiteHeader />
           <main className="grow">{children}</main>
           <Footer />
           <ChatbotWidget />

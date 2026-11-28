@@ -1,4 +1,4 @@
-import Hero from "./molecules/Hero";
+import HeroSection from "./hero/HeroSection";
 import AboutSection from "./molecules/AboutSection";
 import { getLandingProjects } from "@/services/projects";
 import { getLandingExperiences } from "@/services/experiences";
@@ -13,9 +13,7 @@ const LandingPageOrganism = async () => {
 
   return (
     <div className="bg-background">
-      <section id="hero" className="h-screen overflow-hidden">
-        <Hero />
-      </section>
+      <HeroSection />
 
       <section id="identity">
         <AboutSection
