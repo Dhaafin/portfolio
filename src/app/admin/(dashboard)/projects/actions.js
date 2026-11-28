@@ -92,6 +92,7 @@ export async function updateProject(id, formData) {
   }
 
   revalidateProjectPaths();
+  revalidatePath(`/projects/${id}`);
   redirect("/admin/projects");
 }
 
@@ -108,6 +109,7 @@ export async function deleteProject(id) {
   }
 
   revalidateProjectPaths();
+  revalidatePath(`/projects/${id}`);
 }
 
 export async function reorderProjects(items) {
@@ -138,6 +140,7 @@ export async function saveProjectStory(id, details) {
   }
 
   revalidateProjectPaths();
+  revalidatePath(`/projects/${id}`);
   revalidatePath(`/admin/projects/edit/${id}`);
   revalidatePath(`/admin/projects/write/${id}`);
   return { ok: true };

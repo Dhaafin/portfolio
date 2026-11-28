@@ -1,9 +1,16 @@
+import Link from "next/link";
 import Text from "@/components/atoms/Text";
 import Button from "@/components/atoms/Button";
 import { formatEditorialDescription } from "@/lib/editorialFormatters";
 
 export default function ProjectRow({ project }) {
-  const primaryHref = project.demo_url || project.github_url || null;
+  const readHref = `/projects/${project.id}`;
+  const firstGithubUrl = project.github_url
+    ? project.github_url
+        .split(",")
+        .map((url) => url.trim())
+        .filter(Boolean)[0]
+    : null;
   const meta = [project.role, project.project_type].filter(Boolean).join(" · ");
   const description = formatEditorialDescription(project.description);
 
@@ -27,18 +34,12 @@ export default function ProjectRow({ project }) {
         <div className="flex flex-col gap-xs min-w-0">
           <div className="flex items-baseline justify-between gap-md">
             <Text as="h2" variant="headline-md" tone="light">
-              {primaryHref ? (
-                <a
-                  href={primaryHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="group-hover:underline decoration-light-outline underline-offset-4 focus-visible:outline focus-visible:outline-1 focus-visible:outline-light-on-surface rounded-xs"
-                >
-                  {project.title}
-                </a>
-              ) : (
-                project.title
-              )}
+              <Link
+                href={readHref}
+                className="group-hover:underline decoration-light-outline underline-offset-4 focus-visible:outline focus-visible:outline-1 focus-visible:outline-light-on-surface rounded-xs"
+              >
+                {project.title}
+              </Link>
             </Text>
 
             {project.year && (
@@ -67,32 +68,38 @@ export default function ProjectRow({ project }) {
               </Text>
             )}
 
-            {(project.demo_url || project.github_url) && (
-              <div className="flex items-baseline gap-md">
-                {project.demo_url && (
-                  <Button
-                    href={project.demo_url}
-                    external
-                    variant="link-muted"
-                    tone="light"
-                    className="font-label text-body-sm"
-                  >
-                    Live ↗
-                  </Button>
-                )}
-                {project.github_url && (
-                  <Button
-                    href={project.github_url}
-                    external
-                    variant="link-muted"
-                    tone="light"
-                    className="font-label text-body-sm"
-                  >
-                    Source ↗
-                  </Button>
-                )}
-              </div>
-            )}
+            <div className="flex items-baseline gap-md">
+              <Button
+                href={readHref}
+                variant="link"
+                tone="light"
+                className="font-label text-body-sm"
+              >
+                Read →
+              </Button>
+              {project.demo_url && (
+                <Button
+                  href={project.demo_url}
+                  external
+                  variant="link-muted"
+                  tone="light"
+                  className="font-label text-body-sm"
+                >
+                  Live ↗
+                </Button>
+              )}
+              {firstGithubUrl && (
+                <Button
+                  href={firstGithubUrl}
+                  external
+                  variant="link-muted"
+                  tone="light"
+                  className="font-label text-body-sm"
+                >
+                  Source ↗
+                </Button>
+              )}
+            </div>
           </div>
         </div>
       </article>
