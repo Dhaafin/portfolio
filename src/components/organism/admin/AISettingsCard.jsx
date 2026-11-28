@@ -2,27 +2,50 @@
 
 import { useState, useTransition } from "react";
 import Text from "@/components/atoms/Text";
+import Input from "@/components/atoms/Input";
+import Checkbox from "@/components/atoms/Checkbox";
+import Button from "@/components/atoms/Button";
 import Spinner from "@/components/atoms/Spinner";
+import AdminNotice from "@/components/organism/admin/shared/AdminNotice";
 import { updateAISettingsAction } from "@/app/admin/(dashboard)/settings/actions";
 import { CHAT_CONFIG } from "@/config/chat.config.js";
 
 const PROVIDERS = Object.values(CHAT_CONFIG.providers);
 const PRESET_MODELS = CHAT_CONFIG.presetModels;
 
+function getTemperatureDescriptor(temperature) {
+  if (temperature < 0.4) return "Strict and factual";
+  if (temperature < 0.8) return "Balanced (recommended)";
+  return "Creative and expressive";
+}
+
 export default function AISettingsCard({
   initialSettings,
   configuredProviders = {},
 }) {
-  const [isEnabled, setIsEnabled] = useState(initialSettings?.is_enabled ?? true);
-  const [provider, setProvider] = useState(initialSettings?.provider || "naraya");
-  const [model, setModel] = useState(initialSettings?.model || "agnes-2.0-flash");
+  const [isEnabled, setIsEnabled] = useState(
+    initialSettings?.is_enabled ?? true
+  );
+  const [provider, setProvider] = useState(
+    initialSettings?.provider || "naraya"
+  );
+  const [model, setModel] = useState(
+    initialSettings?.model || "agnes-2.0-flash"
+  );
   const [customModel, setCustomModel] = useState(
-    PRESET_MODELS.some((m) => m.id === initialSettings?.model) ? "" : initialSettings?.model || ""
+    PRESET_MODELS.some((m) => m.id === initialSettings?.model)
+      ? ""
+      : initialSettings?.model || ""
   );
   const [isCustom, setIsCustom] = useState(
-    Boolean(initialSettings?.model && !PRESET_MODELS.some((m) => m.id === initialSettings?.model))
+    Boolean(
+      initialSettings?.model &&
+        !PRESET_MODELS.some((m) => m.id === initialSettings?.model)
+    )
   );
-  const [temperature, setTemperature] = useState(initialSettings?.temperature ?? 0.7);
+  const [temperature, setTemperature] = useState(
+    initialSettings?.temperature ?? 0.7
+  );
   const [statusMsg, setStatusMsg] = useState(null);
   const [isPending, startTransition] = useTransition();
 
@@ -36,8 +59,8 @@ export default function AISettingsCard({
     setStatusMsg(null);
   };
 
-  const handleSave = (e) => {
-    e.preventDefault();
+  const handleSave = (event) => {
+    event.preventDefault();
     setStatusMsg(null);
 
     const activeModel = isCustom ? customModel.trim() : model;
@@ -57,92 +80,79 @@ export default function AISettingsCard({
       if (res.error) {
         setStatusMsg({ type: "error", text: res.error });
       } else {
-        setStatusMsg({ type: "success", text: "AI configurations updated successfully." });
+        setStatusMsg({
+          type: "success",
+          text: "AI settings saved.",
+        });
       }
     });
   };
 
   return (
-    <form onSubmit={handleSave} className="flex flex-col gap-8">
-      {/* Status Master Switch */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-xl bg-white/3 border border-white/8">
-        <div className="flex flex-col gap-1">
-          <div className="flex items-center gap-2">
-            <span
-              className={`w-2 h-2 rounded-full ${
-                isEnabled ? "bg-emerald-400 animate-pulse shadow-[0_0_8px_rgba(52,211,153,0.8)]" : "bg-rose-500"
-              }`}
-            />
-            <Text className="text-xs uppercase tracking-widest font-bold text-white">
-              {isEnabled ? "Chatbot Live & Active" : "Chatbot On Standby (Paused)"}
-            </Text>
-          </div>
-          <Text className="text-[11px] text-white/40">
-            {isEnabled
-              ? "Public visitors can interact with the AI assistant on your portfolio."
-              : "Assistant will return a friendly 503 standby notice when queried."}
-          </Text>
-        </div>
-
-        <button
-          type="button"
-          onClick={() => setIsEnabled(!isEnabled)}
-          className={`relative inline-flex h-7 w-13 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
-            isEnabled ? "bg-emerald-500" : "bg-white/10"
-          }`}
-        >
-          <span
-            className={`pointer-events-none inline-block h-6 w-6 transform rounded-full bg-white shadow-lg ring-0 transition duration-200 ease-in-out ${
-              isEnabled ? "translate-x-6" : "translate-x-0"
-            }`}
-          />
-        </button>
+    <form onSubmit={handleSave} className="flex flex-col gap-xl">
+      {/* Master Availability Switch */}
+      <div className="pb-lg border-b border-light-outline-variant flex items-start justify-between gap-md">
+        <Checkbox
+          id="ai-is-enabled"
+          checked={isEnabled}
+          onChange={(e) => setIsEnabled(e.target.checked)}
+          label={isEnabled ? "Chatbot active" : "Chatbot paused (standby)"}
+          description={
+            isEnabled
+              ? "Public visitors can query the AI assistant on your portfolio."
+              : "Assistant returns a 503 standby notice when queried."
+          }
+        />
       </div>
 
       {/* AI Provider Switcher */}
-      <div className="flex flex-col gap-3">
-        <div className="flex items-center justify-between">
-          <label className="text-[10px] uppercase tracking-widest text-white/50 font-bold">
-            AI Provider
-          </label>
-          <span className="text-[10px] font-mono text-white/40">
+      <div className="flex flex-col gap-sm">
+        <div className="flex items-baseline justify-between gap-sm">
+          <Text as="span" variant="body-sm" tone="light-muted">
+            AI provider
+          </Text>
+          <Text as="span" variant="body-sm" tone="light-muted">
             Active: {activeProviderConfig.label}
-          </span>
+          </Text>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 border-t border-l border-light-outline-variant">
           {PROVIDERS.map((item) => {
             const selected = provider === item.id;
             const hasKey = configuredProviders[item.id];
             const endpointHost = item.baseUrl.replace(/^https?:\/\//, "");
+
             return (
               <button
                 key={item.id}
                 type="button"
                 aria-pressed={selected}
                 onClick={() => handleProviderChange(item)}
-                className={`flex flex-col text-left p-3.5 rounded-xl border transition-all cursor-pointer ${
+                className={[
+                  "border-r border-b border-light-outline-variant p-md text-left transition-colors duration-150 ease-link-hover cursor-pointer flex flex-col gap-xs rounded-none focus-visible:outline focus-visible:outline-1 focus-visible:outline-light-on-surface",
                   selected
-                    ? "bg-white/10 border-primary/60 shadow-[0_0_15px_rgba(167,139,250,0.15)]"
-                    : "bg-white/3 border-white/6 hover:bg-white/6 hover:border-white/15"
-                }`}
+                    ? "bg-light-surface-container-low border-l-2 border-l-light-on-surface"
+                    : "bg-light-surface hover:bg-light-surface-container-low",
+                ].join(" ")}
               >
-                <div className="flex items-center justify-between gap-2 w-full">
-                  <span className={`text-xs font-bold ${selected ? "text-white" : "text-white/80"}`}>
+                <div className="flex items-baseline justify-between gap-sm w-full">
+                  <Text as="span" variant="label" tone="light">
                     {item.label}
-                  </span>
+                  </Text>
                   {typeof hasKey === "boolean" && (
-                    <span
-                      className={`text-[10px] font-mono ${
-                        hasKey ? "text-emerald-400/80" : "text-amber-400/80"
-                      }`}
+                    <Text
+                      as="span"
+                      variant="body-sm"
+                      tone={hasKey ? "light-muted" : undefined}
+                      className={hasKey ? "" : "text-[#8B2626]"}
                     >
                       {hasKey ? "Key ready" : "Key missing"}
-                    </span>
+                    </Text>
                   )}
                 </div>
-                <span className="text-[10px] font-mono text-white/35 mt-0.5">
+                <Text as="span" variant="body-sm" tone="light-muted">
                   {endpointHost}
-                </span>
+                </Text>
               </button>
             );
           })}
@@ -150,58 +160,59 @@ export default function AISettingsCard({
       </div>
 
       {/* Model Selection */}
-      <div className="flex flex-col gap-3">
-        <div className="flex items-center justify-between">
-          <label className="text-[10px] uppercase tracking-widest text-white/50 font-bold">
-            Target AI Model
-          </label>
-          <button
-            type="button"
+      <div className="flex flex-col gap-sm">
+        <div className="flex items-baseline justify-between gap-sm">
+          <Text as="span" variant="body-sm" tone="light-muted">
+            Target model
+          </Text>
+          <Button
+            variant="link-muted"
+            tone="light"
             onClick={() => {
               setIsCustom(!isCustom);
               if (!isCustom && !customModel) setCustomModel(model);
             }}
-            className="text-[10px] uppercase tracking-widest font-mono text-primary hover:underline cursor-pointer"
+            className="font-label text-body-sm"
           >
             {isCustom ? "← Choose from presets" : "+ Custom model ID"}
-          </button>
+          </Button>
         </div>
 
         {isCustom ? (
-          <div className="flex flex-col gap-1">
-            <input
-              type="text"
-              value={customModel}
-              onChange={(e) => setCustomModel(e.target.value)}
-              placeholder="e.g. agnes-2.5-pro, free-model, meta-llama/llama-3-70b"
-              className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm font-mono text-white focus:outline-none focus:border-primary/50 transition-all"
-            />
-            <span className="text-[10px] text-white/30 ml-1">
-              Supports any model ID routed by {activeProviderConfig.label}.
-            </span>
-          </div>
+          <Input
+            id="custom-model-id"
+            type="text"
+            value={customModel}
+            onChange={(e) => setCustomModel(e.target.value)}
+            placeholder="e.g. agnes-2.5-pro, meta-llama/llama-3-70b"
+            hint={`Supports any model ID routed by ${activeProviderConfig.label}.`}
+          />
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 border-t border-l border-light-outline-variant">
             {PRESET_MODELS.map((item) => {
               const selected = model === item.id && !isCustom;
               return (
                 <button
                   key={item.id}
                   type="button"
+                  aria-pressed={selected}
                   onClick={() => {
                     setModel(item.id);
                     setIsCustom(false);
                   }}
-                  className={`flex flex-col text-left p-3.5 rounded-xl border transition-all cursor-pointer ${
+                  className={[
+                    "border-r border-b border-light-outline-variant p-md text-left transition-colors duration-150 ease-link-hover cursor-pointer flex flex-col gap-0.5 rounded-none focus-visible:outline focus-visible:outline-1 focus-visible:outline-light-on-surface",
                     selected
-                      ? "bg-white/10 border-primary/60 shadow-[0_0_15px_rgba(167,139,250,0.15)]"
-                      : "bg-white/3 border-white/6 hover:bg-white/6 hover:border-white/15"
-                  }`}
+                      ? "bg-light-surface-container-low border-l-2 border-l-light-on-surface"
+                      : "bg-light-surface hover:bg-light-surface-container-low",
+                  ].join(" ")}
                 >
-                  <span className={`text-xs font-bold ${selected ? "text-white" : "text-white/80"}`}>
+                  <Text as="span" variant="label" tone="light">
                     {item.label}
-                  </span>
-                  <span className="text-[10px] font-mono text-white/30 mt-0.5">{item.id}</span>
+                  </Text>
+                  <Text as="span" variant="body-sm" tone="light-muted">
+                    {item.id}
+                  </Text>
                 </button>
               );
             })}
@@ -210,54 +221,68 @@ export default function AISettingsCard({
       </div>
 
       {/* Temperature Slider */}
-      <div className="flex flex-col gap-3">
-        <div className="flex items-center justify-between">
-          <label className="text-[10px] uppercase tracking-widest text-white/50 font-bold">
-            Temperature (Creativity)
-          </label>
-          <span className="text-xs font-mono font-bold text-white/80">
-            {temperature.toFixed(2)} — {temperature < 0.4 ? "Strict & Factual" : temperature < 0.8 ? "Balanced (Recommended)" : "Creative & Expressive"}
-          </span>
+      <div className="flex flex-col gap-sm">
+        <div className="flex items-baseline justify-between gap-sm">
+          <Text
+            as="label"
+            htmlFor="ai-temperature"
+            variant="body-sm"
+            tone="light-muted"
+          >
+            Temperature
+          </Text>
+          <Text as="span" variant="body-sm" tone="light" tabular>
+            {temperature.toFixed(2)} · {getTemperatureDescriptor(temperature)}
+          </Text>
         </div>
+
         <input
+          id="ai-temperature"
           type="range"
           min="0"
           max="1"
           step="0.05"
           value={temperature}
           onChange={(e) => setTemperature(parseFloat(e.target.value))}
-          className="w-full accent-primary h-1.5 bg-white/10 rounded-lg appearance-none cursor-pointer"
+          className="w-full h-1.5 bg-light-outline-variant accent-light-primary rounded-none cursor-pointer"
         />
-        <div className="flex justify-between text-[9px] uppercase tracking-widest text-white/20 font-mono">
-          <span>0.0 Precise</span>
-          <span>0.7 Default</span>
-          <span>1.0 Creative</span>
+
+        <div className="flex justify-between">
+          <Text as="span" variant="body-sm" tone="light-muted" tabular>
+            0.0 Precise
+          </Text>
+          <Text as="span" variant="body-sm" tone="light-muted" tabular>
+            0.7 Default
+          </Text>
+          <Text as="span" variant="body-sm" tone="light-muted" tabular>
+            1.0 Creative
+          </Text>
         </div>
       </div>
 
-      {/* Status Messages */}
       {statusMsg && (
-        <div
-          className={`p-3 rounded-xl text-xs font-mono border ${
-            statusMsg.type === "success"
-              ? "bg-emerald-500/10 border-emerald-500/20 text-emerald-400"
-              : "bg-rose-500/10 border-rose-500/20 text-rose-400"
-          }`}
-        >
+        <AdminNotice tone={statusMsg.type === "error" ? "error" : "neutral"}>
           {statusMsg.text}
-        </div>
+        </AdminNotice>
       )}
 
-      {/* Submit Button */}
-      <div className="flex items-center justify-end pt-4 border-t border-white/5">
-        <button
+      <div className="pt-lg border-t border-light-outline-variant flex items-center justify-start">
+        <Button
           type="submit"
+          variant="solid"
+          tone="light"
           disabled={isPending}
-          className="px-6 py-2.5 rounded-full text-xs font-bold uppercase tracking-widest bg-white text-black hover:bg-neutral-200 transition-all duration-300 disabled:opacity-50 cursor-pointer flex items-center gap-2"
+          className="gap-sm"
         >
-          {isPending && <Spinner className="w-3.5 h-3.5 text-black" />}
-          <span>{isPending ? "Saving..." : "Save AI Settings"}</span>
-        </button>
+          {isPending ? (
+            <>
+              <Spinner size="xs" tone="dark" />
+              <span>Saving...</span>
+            </>
+          ) : (
+            "Save AI settings"
+          )}
+        </Button>
       </div>
     </form>
   );
