@@ -1,4 +1,6 @@
-export default function EditorialPageIntro({ title, description, meta }) {
+import Text from "@/components/atoms/Text";
+
+export default function PageIntro({ title, description, meta }) {
   return (
     <div className="bg-dark-surface text-dark-on-surface px-md md:px-xl">
       <div className="w-full max-w-reading-max mx-auto">
@@ -7,23 +9,20 @@ export default function EditorialPageIntro({ title, description, meta }) {
           aria-labelledby="page-intro-heading"
           className="pt-xl pb-section md:pt-section md:pb-section flex flex-col gap-md max-w-prose"
         >
-          <h1
-            id="page-intro-heading"
-            className="font-display text-display-lg-mobile md:text-display-lg text-dark-on-surface text-balance"
-          >
+          <Text as="h1" id="page-intro-heading" variant="display" tone="dark">
             {title}
-          </h1>
+          </Text>
 
           {description && (
-            <p className="font-body text-body-lg text-dark-muted text-pretty">
+            <Text as="p" variant="body-lg" tone="dark-muted">
               {description}
-            </p>
+            </Text>
           )}
 
           {meta && (
-            <p className="font-body text-body-sm text-dark-muted tabular-nums pt-xs">
+            <Text as="p" variant="body-sm" tone="dark-muted" tabular className="pt-xs">
               {meta}
-            </p>
+            </Text>
           )}
         </section>
       </div>
