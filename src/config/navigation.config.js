@@ -1,7 +1,7 @@
 export const SITE_BRAND = {
   name: "Dhaafin",
   href: "/",
-  colophon: "Written and typeset in Bandung.",
+  colophon: "Written in Bandung.",
 };
 
 export const PRIMARY_NAV_ITEMS = [

@@ -1,7 +1,7 @@
 import "./globals.css";
 import { Inter, Jost, Cormorant_Garamond, Newsreader } from "next/font/google";
 import SiteHeader from "@/components/organism/header/SiteHeader";
-import Footer from "@/components/organism/molecules/Footer";
+import SiteFooter from "@/components/organism/footer/SiteFooter";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -41,7 +41,7 @@ export default function RootLayout({ children }) {
         <SmoothScrollProvider>
           <SiteHeader />
           <main className="grow">{children}</main>
-          <Footer />
+          <SiteFooter />
           <ChatbotWidget />
         </SmoothScrollProvider>
       </body>
