@@ -1,27 +1,55 @@
 "use client";
 
-import { motion } from "framer-motion";
+import Text from "@/components/atoms/Text";
 
-export default function SuggestedQuestions({ suggestedQuestions, onSelect, loading }) {
+export default function SuggestedQuestions({
+  suggestedQuestions,
+  onSelect,
+  loading,
+}) {
   if (!suggestedQuestions || suggestedQuestions.length === 0) return null;
 
   return (
-    <div className="flex flex-col gap-2 mt-2 self-start max-w-[90%] pl-1 shrink-0">
-      <span className="text-[9px] text-[#A78BFA]/40 uppercase tracking-[0.25em] font-black pl-0.5">
-        suggested telemetry queries
-      </span>
-      <div className="flex flex-col gap-2 items-start">
+    <div className="pt-sm flex flex-col gap-sm shrink-0">
+      <Text as="p" variant="body-sm" tone="light-muted">
+        Suggested
+      </Text>
+
+      <div className="border-t border-b border-light-outline-variant divide-y divide-light-outline-variant">
         {suggestedQuestions.map((q, idx) => (
-          <motion.button
-            key={idx}
+          <button
+            key={q}
+            type="button"
             onClick={() => onSelect(q)}
             disabled={loading}
-            whileHover={{ scale: 1.02, x: 4 }}
-            whileTap={{ scale: 0.98 }}
-            className="text-left px-4 py-3 rounded-2xl border border-white/5 bg-white/[0.02] hover:bg-[#A78BFA]/5 hover:border-[#A78BFA]/20 text-white/70 hover:text-[#A78BFA] transition-all duration-300 text-[11px] font-medium tracking-wide focus:outline-none cursor-pointer disabled:opacity-50 disabled:pointer-events-none"
+            className="group w-full text-left py-sm px-xs flex items-baseline justify-between gap-md transition-colors duration-150 ease-link-hover hover:bg-light-surface-container-low focus-visible:outline focus-visible:outline-1 focus-visible:outline-light-on-surface rounded-xs cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
           >
-            {q}
-          </motion.button>
+            <span className="flex items-baseline gap-md min-w-0">
+              <Text
+                as="span"
+                variant="body-sm"
+                tone="light-muted"
+                tabular
+                className="shrink-0"
+              >
+                {String(idx + 1).padStart(2, "0")}
+              </Text>
+              <Text
+                as="span"
+                variant="body-md"
+                tone="light"
+                className="group-hover:underline underline-offset-4 decoration-light-outline"
+              >
+                {q}
+              </Text>
+            </span>
+            <span
+              aria-hidden="true"
+              className="text-body-sm text-light-muted group-hover:text-light-on-surface transition-colors duration-150 shrink-0"
+            >
+              →
+            </span>
+          </button>
         ))}
       </div>
     </div>
