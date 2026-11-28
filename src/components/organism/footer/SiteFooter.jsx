@@ -1,6 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
+import Text from "@/components/atoms/Text";
 import { SITE_BRAND } from "@/config/navigation.config";
 
 export default function SiteFooter() {
@@ -14,12 +15,12 @@ export default function SiteFooter() {
     <div className="bg-light-surface text-light-on-surface px-md md:px-xl">
       <div className="w-full max-w-reading-max mx-auto">
         <footer className="pt-lg pb-section border-t border-light-outline-variant flex items-baseline justify-between gap-md">
-          <span className="font-body text-body-sm text-light-muted">
+          <Text as="span" variant="body-sm" tone="light-muted">
             {SITE_BRAND.colophon}
-          </span>
-          <span className="font-body text-body-sm text-light-muted tabular-nums">
+          </Text>
+          <Text as="span" variant="body-sm" tone="light-muted" tabular>
             {SITE_BRAND.name}, {year}
-          </span>
+          </Text>
         </footer>
       </div>
     </div>

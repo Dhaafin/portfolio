@@ -2,8 +2,10 @@
 
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
-import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
+import Text from "@/components/atoms/Text";
+import Button from "@/components/atoms/Button";
+import BrandWordmark from "./BrandWordmark";
 import { SITE_BRAND } from "@/config/navigation.config";
 
 const emptySubscribe = () => () => {};
@@ -74,67 +76,47 @@ export default function MobileReadingSheet({
         >
           <div>
             <div className="pt-xl pb-md border-b border-dark-outline-variant flex items-baseline justify-between">
-              <Link
-                href={SITE_BRAND.href}
-                onClick={onClose}
-                className="font-headline text-headline-sm text-dark-on-surface focus-visible:outline focus-visible:outline-1 focus-visible:outline-dark-on-surface rounded-xs"
-              >
-                {SITE_BRAND.name}
-              </Link>
-              <button
+              <BrandWordmark onClick={onClose} />
+              <Button
                 ref={closeButtonRef}
-                type="button"
+                variant="tertiary"
+                tone="dark"
                 onClick={handleCloseClick}
-                className="cursor-pointer font-label text-label-md text-dark-muted hover:text-dark-on-surface transition-colors duration-150 ease-link-hover focus-visible:outline focus-visible:outline-1 focus-visible:outline-dark-on-surface rounded-xs"
               >
                 Close
-              </button>
+              </Button>
             </div>
 
             <nav aria-label="Mobile navigation" className="pt-section flex flex-col gap-xl">
               {items.map((item) => {
                 const active = isItemActive(item, pathname);
-                const className = [
-                  "font-display text-display-lg-mobile transition-colors duration-150 ease-link-hover focus-visible:outline focus-visible:outline-1 focus-visible:outline-dark-on-surface rounded-xs self-start",
-                  active
-                    ? "text-dark-on-surface underline decoration-dark-outline underline-offset-4"
-                    : "text-dark-on-surface hover:text-dark-muted",
-                ].join(" ");
-
-                if (item.external) {
-                  return (
-                    <a
-                      key={item.href}
-                      href={item.href}
-                      download={item.download}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      onClick={onClose}
-                      className={className}
-                    >
-                      {item.label}
-                    </a>
-                  );
-                }
-
                 return (
-                  <Link
+                  <Button
                     key={item.href}
                     href={item.href}
-                    aria-current={active ? "page" : undefined}
+                    external={item.external}
+                    download={item.download}
+                    variant="sheet"
+                    tone="dark"
+                    active={active}
                     onClick={onClose}
-                    className={className}
+                    className="self-start"
                   >
                     {item.label}
-                  </Link>
+                  </Button>
                 );
               })}
             </nav>
           </div>
 
-          <p className="font-body text-body-sm text-dark-muted border-t border-dark-outline-variant pt-lg">
+          <Text
+            as="p"
+            variant="body-sm"
+            tone="dark-muted"
+            className="border-t border-dark-outline-variant pt-lg"
+          >
             {SITE_BRAND.colophon}
-          </p>
+          </Text>
         </motion.div>
       )}
     </AnimatePresence>,
