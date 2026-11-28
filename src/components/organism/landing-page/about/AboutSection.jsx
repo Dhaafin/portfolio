@@ -1,8 +1,9 @@
+import Text from "@/components/atoms/Text";
 import { ABOUT_CONTENT } from "@/config/about.config";
 import PortraitFigure from "./molecules/PortraitFigure";
 import AboutProse from "./molecules/AboutProse";
 
-export default function AboutEditorialSection({
+export default function AboutSection({
   heading = ABOUT_CONTENT.heading,
   portrait = ABOUT_CONTENT.portrait,
   lead = ABOUT_CONTENT.lead,
@@ -14,12 +15,15 @@ export default function AboutEditorialSection({
       aria-labelledby="about-heading"
       className="grid grid-cols-1 md:grid-cols-[200px_1fr] md:grid-rows-[auto_1fr] gap-y-lg md:gap-y-md md:gap-x-xl items-start"
     >
-      <h2
+      <Text
+        as="h2"
         id="about-heading"
-        className="font-headline text-headline-sm text-light-on-surface md:col-start-2 md:row-start-1"
+        variant="headline-sm"
+        tone="light"
+        className="md:col-start-2 md:row-start-1"
       >
         {heading}
-      </h2>
+      </Text>
 
       <PortraitFigure
         src={portrait.src}

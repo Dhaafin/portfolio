@@ -1,9 +1,9 @@
+import ReadingBand from "@/components/organism/shared/ReadingBand";
 import HeroSection from "./hero/HeroSection";
-import EditorialReadingBand from "./editorial/EditorialReadingBand";
-import AboutEditorialSection from "./about/AboutEditorialSection";
-import EducationEditorialSection from "./education/EducationEditorialSection";
-import ExperienceEditorialSection from "./experience/ExperienceEditorialSection";
-import ProjectsEditorialSection from "./projects/ProjectsEditorialSection";
+import AboutSection from "./about/AboutSection";
+import EducationSection from "./education/EducationSection";
+import ExperienceSection from "./experience/ExperienceSection";
+import ProjectsSection from "./projects/ProjectsSection";
 import { getAllProjects } from "@/services/projects";
 import { getAllExperiences } from "@/services/experiences";
 
@@ -21,12 +21,12 @@ const LandingPageOrganism = async () => {
     <div className="bg-light-surface">
       <HeroSection />
 
-      <EditorialReadingBand>
-        <AboutEditorialSection />
-        <EducationEditorialSection />
-        <ExperienceEditorialSection experiences={allExperiences || []} />
-        <ProjectsEditorialSection projects={publishedProjects} />
-      </EditorialReadingBand>
+      <ReadingBand>
+        <AboutSection />
+        <EducationSection />
+        <ExperienceSection experiences={allExperiences || []} />
+        <ProjectsSection projects={publishedProjects} />
+      </ReadingBand>
     </div>
   );
 };

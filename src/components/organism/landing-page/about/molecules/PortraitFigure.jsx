@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Text from "@/components/atoms/Text";
 
 export default function PortraitFigure({ src, alt, caption }) {
   return (
@@ -14,9 +15,9 @@ export default function PortraitFigure({ src, alt, caption }) {
         />
       </div>
       {caption && (
-        <figcaption className="font-body text-body-sm text-light-muted mt-sm">
+        <Text as="figcaption" variant="body-sm" tone="light-muted" className="mt-sm">
           {caption}
-        </figcaption>
+        </Text>
       )}
     </figure>
   );

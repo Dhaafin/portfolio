@@ -1,5 +1,5 @@
 import { HERO_CONTENT } from "@/config/hero.config";
-import HeroEditorialStatement from "./molecules/HeroEditorialStatement";
+import HeroStatement from "./molecules/HeroStatement";
 
 export default function HeroSection({
   headline = HERO_CONTENT.headline,
@@ -13,7 +13,7 @@ export default function HeroSection({
           aria-label="Introduction"
           className="pt-xl pb-section md:py-section"
         >
-          <HeroEditorialStatement headline={headline} subtitle={subtitle} />
+          <HeroStatement headline={headline} subtitle={subtitle} />
         </section>
       </div>
     </div>

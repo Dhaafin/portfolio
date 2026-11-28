@@ -1,7 +1,8 @@
+import Text from "@/components/atoms/Text";
 import { EDUCATION_CONTENT } from "@/config/education.config";
 import EducationFigureCard from "./molecules/EducationFigureCard";
 
-export default function EducationEditorialSection({
+export default function EducationSection({
   heading = EDUCATION_CONTENT.heading,
   items = EDUCATION_CONTENT.items,
 }) {
@@ -11,12 +12,9 @@ export default function EducationEditorialSection({
       aria-labelledby="education-heading"
       className="pt-lg md:pt-xl border-t border-light-outline-variant flex flex-col gap-lg"
     >
-      <h2
-        id="education-heading"
-        className="font-headline text-headline-sm text-light-on-surface"
-      >
+      <Text as="h2" id="education-heading" variant="headline-sm" tone="light">
         {heading}
-      </h2>
+      </Text>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-lg md:gap-xl">
         {items.map((item) => (

@@ -1,3 +1,5 @@
+import Text from "@/components/atoms/Text";
+
 function buildExperienceMeta(experience) {
   const skills = Array.isArray(experience.skills)
     ? experience.skills.filter(Boolean).slice(0, 3)
@@ -17,7 +19,7 @@ function getExperienceSummary(experience) {
   return "";
 }
 
-export default function ExperienceEditorialItem({ experience }) {
+export default function ExperienceItem({ experience }) {
   const timeframe = experience.period || experience.year || "";
   const meta = buildExperienceMeta(experience);
   const mobileMeta = [timeframe, meta].filter(Boolean).join(" · ");
@@ -25,32 +27,54 @@ export default function ExperienceEditorialItem({ experience }) {
 
   return (
     <li className="grid grid-cols-1 md:grid-cols-[1fr_auto] md:gap-x-lg gap-y-xs items-baseline">
-      <h3 className="font-body text-body-md text-light-on-surface">
+      <Text as="h3" variant="body-md" tone="light">
         {experience.role} — {experience.company}
-      </h3>
+      </Text>
 
       {timeframe && (
-        <span className="hidden md:inline font-body text-body-sm text-light-muted tabular-nums">
+        <Text
+          as="span"
+          variant="body-sm"
+          tone="light-muted"
+          tabular
+          className="hidden md:inline"
+        >
           {timeframe}
-        </span>
+        </Text>
       )}
 
       {meta && (
-        <span className="hidden md:block font-body text-body-sm text-light-muted md:col-span-2">
+        <Text
+          as="span"
+          variant="body-sm"
+          tone="light-muted"
+          className="hidden md:block md:col-span-2"
+        >
           {meta}
-        </span>
+        </Text>
       )}
 
       {mobileMeta && (
-        <span className="md:hidden font-body text-body-sm text-light-muted tabular-nums">
+        <Text
+          as="span"
+          variant="body-sm"
+          tone="light-muted"
+          tabular
+          className="md:hidden"
+        >
           {mobileMeta}
-        </span>
+        </Text>
       )}
 
       {summary && (
-        <p className="font-body text-body-sm text-light-muted md:col-span-2 max-w-prose text-pretty pt-xs">
+        <Text
+          as="p"
+          variant="body-sm"
+          tone="light-muted"
+          className="md:col-span-2 max-w-prose text-pretty pt-xs"
+        >
           {summary}
-        </p>
+        </Text>
       )}
     </li>
   );

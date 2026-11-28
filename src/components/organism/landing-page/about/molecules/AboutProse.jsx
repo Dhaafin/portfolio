@@ -1,13 +1,15 @@
+import Text from "@/components/atoms/Text";
+
 export default function AboutProse({ lead, secondary }) {
   return (
     <div className="flex flex-col gap-md max-w-prose md:col-start-2 md:row-start-2">
-      <p className="font-body text-body-lg text-light-on-surface text-pretty">
+      <Text as="p" variant="body-lg" tone="light">
         {lead}
-      </p>
+      </Text>
       {secondary && (
-        <p className="font-body text-body-md text-light-muted text-pretty">
+        <Text as="p" variant="body-md" tone="light-muted">
           {secondary}
-        </p>
+        </Text>
       )}
     </div>
   );

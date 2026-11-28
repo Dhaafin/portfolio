@@ -1,5 +1,6 @@
-import EditorialSectionLink from "../editorial/EditorialSectionLink";
-import ProjectEditorialItem from "./molecules/ProjectEditorialItem";
+import Text from "@/components/atoms/Text";
+import SectionLink from "@/components/organism/shared/SectionLink";
+import ProjectItem from "./molecules/ProjectItem";
 
 const LANDING_PROJECT_LIMIT = 3;
 
@@ -14,7 +15,7 @@ function selectPreviewProjects(projects, limit) {
     .slice(0, limit);
 }
 
-export default function ProjectsEditorialSection({
+export default function ProjectsSection({
   heading = "Projects",
   projects = [],
   limit = LANDING_PROJECT_LIMIT,
@@ -31,24 +32,21 @@ export default function ProjectsEditorialSection({
       className="pt-lg md:pt-xl border-t border-light-outline-variant flex flex-col gap-md md:gap-lg"
     >
       <div className="flex items-baseline justify-between gap-md md:gap-lg">
-        <h2
-          id="projects-heading"
-          className="font-headline text-headline-sm text-light-on-surface"
-        >
+        <Text as="h2" id="projects-heading" variant="headline-sm" tone="light">
           {heading}
-        </h2>
-        <span className="font-body text-body-sm text-light-muted tabular-nums">
+        </Text>
+        <Text as="span" variant="body-sm" tone="light-muted" tabular>
           {countLabel}
-        </span>
+        </Text>
       </div>
 
       <ul className="flex flex-col gap-lg md:gap-xl">
         {visibleProjects.map((project) => (
-          <ProjectEditorialItem key={project.id} project={project} />
+          <ProjectItem key={project.id} project={project} />
         ))}
       </ul>
 
-      <EditorialSectionLink href="/projects" label="Read more" />
+      <SectionLink href="/projects" label="Read more" />
     </section>
   );
 }

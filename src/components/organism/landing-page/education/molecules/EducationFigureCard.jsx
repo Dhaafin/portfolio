@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Text from "@/components/atoms/Text";
 
 export default function EducationFigureCard({
   institution,
@@ -18,12 +19,12 @@ export default function EducationFigureCard({
         />
       </div>
       <figcaption className="flex flex-col gap-xs pt-xs">
-        <span className="font-body text-body-md text-light-on-surface">
+        <Text as="span" variant="body-md" tone="light">
           {institution}
-        </span>
-        <span className="font-body text-body-sm text-light-muted">
+        </Text>
+        <Text as="span" variant="body-sm" tone="light-muted">
           {subtitle}
-        </span>
+        </Text>
       </figcaption>
     </figure>
   );
