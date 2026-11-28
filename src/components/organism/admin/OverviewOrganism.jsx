@@ -15,12 +15,10 @@ export default function OverviewOrganism({ counts }) {
     publishedProjects = 0,
     draftProjects = 0,
     experiencesCount = 0,
-    certificationsCount = 0,
     documentsCount = 0,
   } = counts;
 
-  const totalRecords =
-    projectsTotal + experiencesCount + certificationsCount + documentsCount;
+  const totalRecords = projectsTotal + experiencesCount + documentsCount;
 
   const stats = [
     {
@@ -40,14 +38,6 @@ export default function OverviewOrganism({ counts }) {
       actionHref: "/admin/experience/new",
     },
     {
-      label: "Certifications",
-      value: certificationsCount,
-      detail: "Professional credentials",
-      href: "/admin/certifications",
-      actionLabel: "+ New",
-      actionHref: "/admin/certifications/new",
-    },
-    {
       label: "Documents",
       value: documentsCount,
       detail: "Chatbot knowledgebase",
@@ -60,7 +50,6 @@ export default function OverviewOrganism({ counts }) {
   const metaByHref = {
     "/admin/projects": `${publishedProjects} published · ${draftProjects} draft`,
     "/admin/experience": formatEntryCount(experiencesCount),
-    "/admin/certifications": formatEntryCount(certificationsCount),
     "/admin/documents": formatEntryCount(documentsCount),
   };
 
@@ -71,7 +60,7 @@ export default function OverviewOrganism({ counts }) {
       <AdminPageHeader
         title="Overview"
         description="Portfolio content management and desk summary."
-        meta={`${formatEntryCount(totalRecords, "record", "records")} across 4 collections`}
+        meta={`${formatEntryCount(totalRecords, "record", "records")} across 3 collections`}
         actions={
           <>
             <Button href="/admin/projects/new" variant="solid" tone="light">
@@ -85,7 +74,7 @@ export default function OverviewOrganism({ counts }) {
       />
 
       <AdminSection id="collections" title="Collections">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border-t border-l border-light-outline-variant">
+        <div className="grid grid-cols-1 sm:grid-cols-3 border-t border-l border-light-outline-variant">
           {stats.map((stat) => (
             <AdminStatTile
               key={stat.label}

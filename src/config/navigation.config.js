@@ -43,12 +43,6 @@ export const ADMIN_NAV_ITEMS = [
     description: "Manage career timeline, companies, and roles.",
   },
   {
-    label: "Certifications",
-    href: "/admin/certifications",
-    matchPrefix: "/admin/certifications",
-    description: "Maintain verified licenses and credentials.",
-  },
-  {
     label: "Documents",
     href: "/admin/documents",
     matchPrefix: "/admin/documents",

@@ -2,7 +2,6 @@ import { db } from "@/lib/db/index.js";
 import {
   projects as projectsTable,
   experiences as experiencesTable,
-  certifications as certificationsTable,
   documents as documentsTable,
 } from "@/lib/db/schema.js";
 import OverviewOrganism from "@/components/organism/admin/OverviewOrganism";
@@ -13,10 +12,9 @@ export const metadata = {
 };
 
 export default async function AdminOverviewPage() {
-  const [projects, experiences, certifications, documents] = await Promise.all([
+  const [projects, experiences, documents] = await Promise.all([
     db.select({ is_published: projectsTable.is_published }).from(projectsTable),
     db.select({ id: experiencesTable.id }).from(experiencesTable),
-    db.select({ id: certificationsTable.id }).from(certificationsTable),
     db.select({ id: documentsTable.id }).from(documentsTable),
   ]);
 
@@ -30,7 +28,6 @@ export default async function AdminOverviewPage() {
         publishedProjects,
         draftProjects: projectsTotal - publishedProjects,
         experiencesCount: experiences?.length ?? 0,
-        certificationsCount: certifications?.length ?? 0,
         documentsCount: documents?.length ?? 0,
       }}
     />
