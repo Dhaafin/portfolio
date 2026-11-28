@@ -51,12 +51,12 @@ export default function ReadArticle({
             <article className="flex flex-col gap-xl min-w-0">
               {coverImage?.src && (
                 <figure className="flex flex-col gap-sm max-w-prose">
-                  <div className="aspect-[16/10] w-full bg-light-surface-container-low border border-light-outline-variant overflow-hidden">
+                  <div className="w-full bg-light-surface-container-low border border-light-outline-variant overflow-hidden">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={coverImage.src}
                       alt={coverImage.alt || title}
-                      className="w-full h-full object-cover"
+                      className="block w-full h-auto"
                     />
                   </div>
                   {coverImage.caption && (
