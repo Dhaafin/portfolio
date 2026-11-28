@@ -34,6 +34,7 @@ export default function ReadArticle({
         links={links}
         backHref={backHref}
         backLabel={backLabel}
+        centered={!hasToc}
       />
 
       <div className="bg-light-surface text-light-on-surface px-md md:px-xl">
@@ -48,9 +49,16 @@ export default function ReadArticle({
           >
             {hasToc && <TableOfContents headings={headings} />}
 
-            <article className="flex flex-col gap-xl min-w-0">
+            <article
+              className={[
+                "flex flex-col gap-xl min-w-0 w-full max-w-2xl",
+                !hasToc ? "mx-auto" : "",
+              ]
+                .filter(Boolean)
+                .join(" ")}
+            >
               {coverImage?.src && (
-                <figure className="flex flex-col gap-sm max-w-prose">
+                <figure className="flex flex-col gap-sm">
                   <div className="w-full bg-light-surface-container-low border border-light-outline-variant overflow-hidden">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
@@ -76,7 +84,7 @@ export default function ReadArticle({
               {cleanTech.length > 0 && (
                 <section
                   aria-label="Technologies"
-                  className="pt-lg border-t border-light-outline-variant flex flex-col gap-xs max-w-prose"
+                  className="pt-lg border-t border-light-outline-variant flex flex-col gap-xs"
                 >
                   <Text as="h2" variant="headline-sm" tone="light">
                     Stack
@@ -87,13 +95,11 @@ export default function ReadArticle({
                 </section>
               )}
 
-              <div className="max-w-prose w-full">
-                <ArticleNav
-                  backHref={backHref}
-                  backLabel={backLabel}
-                  nextItem={nextItem}
-                />
-              </div>
+              <ArticleNav
+                backHref={backHref}
+                backLabel={backLabel}
+                nextItem={nextItem}
+              />
             </article>
           </div>
         </div>

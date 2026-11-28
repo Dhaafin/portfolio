@@ -9,6 +9,7 @@ export default function ReadIntro({
   links = [],
   backHref,
   backLabel = "Back",
+  centered = false,
 }) {
   return (
     <div className="bg-dark-surface text-dark-on-surface px-md md:px-xl">
@@ -16,7 +17,12 @@ export default function ReadIntro({
         <section
           id="top"
           aria-labelledby="read-article-heading"
-          className="pt-xl pb-section md:pt-section md:pb-section flex flex-col gap-md max-w-prose"
+          className={[
+            "pt-xl pb-section md:pt-section md:pb-section flex flex-col gap-md w-full max-w-2xl",
+            centered ? "mx-auto" : "",
+          ]
+            .filter(Boolean)
+            .join(" ")}
         >
           {(backHref || category) && (
             <div className="flex flex-wrap items-baseline gap-sm">

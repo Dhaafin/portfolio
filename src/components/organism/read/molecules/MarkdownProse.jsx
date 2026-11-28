@@ -22,7 +22,7 @@ export default function MarkdownProse({ markdown = "" }) {
   const resolveId = createHeadingIdResolver();
 
   return (
-    <div className="prose-content max-w-prose">
+    <div className="prose-content w-full">
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
         components={{
