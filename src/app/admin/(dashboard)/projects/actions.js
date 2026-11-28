@@ -8,6 +8,7 @@ import {
   createProjectRecord,
   deleteProjectRecord,
   reorderProjectRecords,
+  updateProjectDetails,
   updateProjectRecord,
 } from "@/services/projects.js";
 
@@ -91,6 +92,7 @@ export async function updateProject(id, formData) {
   }
 
   revalidateProjectPaths();
+  revalidatePath(`/projects/${id}`);
   redirect("/admin/projects");
 }
 
@@ -107,6 +109,7 @@ export async function deleteProject(id) {
   }
 
   revalidateProjectPaths();
+  revalidatePath(`/projects/${id}`);
 }
 
 export async function reorderProjects(items) {
@@ -122,4 +125,23 @@ export async function reorderProjects(items) {
   }
 
   revalidateProjectPaths();
+}
+
+export async function saveProjectStory(id, details) {
+  if (!(await getAdminSession())) {
+    return { error: "Unauthorized" };
+  }
+
+  try {
+    await updateProjectDetails(id, details?.trim() ? details : null);
+  } catch (error) {
+    console.error("Error saving project story:", error);
+    return { error: error.message };
+  }
+
+  revalidateProjectPaths();
+  revalidatePath(`/projects/${id}`);
+  revalidatePath(`/admin/projects/edit/${id}`);
+  revalidatePath(`/admin/projects/write/${id}`);
+  return { ok: true };
 }

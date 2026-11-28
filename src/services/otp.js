@@ -11,45 +11,32 @@ function generateOtpCode() {
   return String(100000 + (array[0] % 900000));
 }
 
-export async function verifyTurnstileToken(token) {
-  if (!token) return false;
-  try {
-    const body = new URLSearchParams({
-      secret: process.env.TURNSTILE_SECRET_KEY || "",
-      response: token,
-    });
+const OTP_RESEND_COOLDOWN_MS = 60 * 1000;
 
-    const res = await fetch(
-      "https://challenges.cloudflare.com/turnstile/v0/siteverify",
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: body.toString(),
-      }
-    );
-    const data = await res.json();
-    return Boolean(data.success);
-  } catch (error) {
-    console.error("Turnstile verification error:", error);
-    return false;
-  }
-}
-
-export async function sendChatOtp({ email, turnstileToken }) {
+export async function sendChatOtp({ email }) {
   const normalizedEmail = email?.trim().toLowerCase();
   if (!normalizedEmail || !normalizedEmail.includes("@")) {
-    return { status: 400, body: { error: "Invalid email address" } };
+    return { status: 400, body: { error: "Invalid email address." } };
   }
 
-  if (process.env.TURNSTILE_SECRET_KEY) {
-    const isValidTurnstile = await verifyTurnstileToken(turnstileToken);
-    if (!isValidTurnstile) {
-      return { status: 400, body: { error: "Captcha verification failed" } };
-    }
+  const now = Date.now();
+  const existingOtp = await db.query.otps.findFirst({
+    where: (table, { eq: eqOp }) => eqOp(table.email, normalizedEmail),
+  });
+
+  if (
+    existingOtp &&
+    existingOtp.expires_at - now >
+      CHAT_CONFIG.limits.otpExpiryMs - OTP_RESEND_COOLDOWN_MS
+  ) {
+    return {
+      status: 429,
+      body: { error: "Please wait a minute before requesting another code." },
+    };
   }
 
   const code = generateOtpCode();
-  const expiresAt = Date.now() + CHAT_CONFIG.limits.otpExpiryMs;
+  const expiresAt = now + CHAT_CONFIG.limits.otpExpiryMs;
 
   await db
     .insert(otps)
@@ -68,13 +55,13 @@ export async function sendChatOtp({ email, turnstileToken }) {
 
   const mailResult = await sendMail({
     to: normalizedEmail,
-    subject: `Verification Code: ${code}`,
+    subject: `Verification code: ${code}`,
     html: `
-      <div style="font-family: sans-serif; padding: 24px; background: #050505; color: #fff; border-radius: 16px; border: 1px solid #222;">
-        <h2 style="font-size: 20px; font-weight: 700; margin-bottom: 16px;">Chatbot Verification Code</h2>
-        <p style="color: #888; font-size: 14px;">Use the following OTP code to access the portfolio assistant:</p>
-        <div style="font-size: 32px; font-weight: 700; letter-spacing: 0.1em; color: #A78BFA; margin: 24px 0; font-family: monospace;">${code}</div>
-        <p style="color: #444; font-size: 11px;">This code is valid for 5 minutes. If you did not request this, you can ignore this email.</p>
+      <div style="font-family: Inter, -apple-system, BlinkMacSystemFont, sans-serif; padding: 32px; background: #FAF9F6; color: #1A1A19; border: 1px solid #E5E3DD; max-width: 480px;">
+        <h2 style="font-family: Georgia, serif; font-size: 20px; font-weight: 500; margin: 0 0 12px 0; color: #1A1A19;">Verification code</h2>
+        <p style="color: #6E6D6A; font-size: 14px; line-height: 1.6; margin: 0 0 24px 0;">Enter this code to continue asking questions on dhaafin.com:</p>
+        <div style="font-size: 28px; font-weight: 500; letter-spacing: 0.18em; color: #1A1A19; padding: 16px 20px; background: #F3F1EC; border: 1px solid #E5E3DD; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; margin-bottom: 24px;">${code}</div>
+        <p style="color: #6E6D6A; font-size: 12px; line-height: 1.5; margin: 0;">This code expires in 5 minutes. If you did not request it, you can ignore this email.</p>
       </div>
     `,
   });

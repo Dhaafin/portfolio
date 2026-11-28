@@ -3,8 +3,7 @@ import Button from "@/components/atoms/Button";
 import { formatEditorialDescription } from "@/lib/editorialFormatters";
 
 export default function ProjectItem({ project }) {
-  const href = project.demo_url || project.github_url || "/projects";
-  const isExternal = Boolean(project.demo_url || project.github_url);
+  const href = `/projects/${project.id}`;
   const desktopMeta = [project.role, project.project_type]
     .filter(Boolean)
     .join(" · ");
@@ -17,7 +16,6 @@ export default function ProjectItem({ project }) {
     <li className="grid grid-cols-1 md:grid-cols-[1fr_auto] md:gap-x-lg gap-y-xs items-baseline">
       <Button
         href={href}
-        external={isExternal}
         variant="link"
         tone="light"
         className="font-body text-body-md justify-self-start"

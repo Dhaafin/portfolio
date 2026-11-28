@@ -40,14 +40,12 @@ export default function ChatbotWidget() {
     messages,
     input,
     setInput,
-    turnstileToken,
     needsVerification,
     setNeedsVerification,
     queriesLeft,
     loadingText,
     suggestedQuestions,
     messagesEndRef,
-    turnstileContainerRef,
     widgetRef,
     toggleButtonRef,
     closeButtonRef,
@@ -185,11 +183,6 @@ export default function ChatbotWidget() {
                         handleVerifyOtp={handleVerifyOtp}
                         setNeedsVerification={setNeedsVerification}
                         setOtpSent={setOtpSent}
-                        turnstileContainerRef={turnstileContainerRef}
-                        turnstileToken={turnstileToken}
-                        hasTurnstileKey={
-                          !!process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY
-                        }
                       />
                     )}
                   </div>

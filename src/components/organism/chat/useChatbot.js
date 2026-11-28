@@ -29,7 +29,6 @@ export default function useChatbot() {
     },
   ]);
   const [input, setInput] = useState("");
-  const [turnstileToken, setTurnstileToken] = useState(null);
   const [needsVerification, setNeedsVerification] = useState(false);
   const [queriesLeft, setQueriesLeft] = useState(
     CHAT_CONFIG.limits.freeQueriesPerIp
@@ -40,7 +39,6 @@ export default function useChatbot() {
   );
 
   const messagesEndRef = useRef(null);
-  const turnstileContainerRef = useRef(null);
   const widgetRef = useRef(null);
   const toggleButtonRef = useRef(null);
   const closeButtonRef = useRef(null);
@@ -134,54 +132,6 @@ export default function useChatbot() {
     return () => cancelAnimationFrame(frame);
   }, []);
 
-  // Dynamically load Cloudflare Turnstile script once opened
-  useEffect(() => {
-    if (isOpen && !window.turnstile) {
-      const existingScript = document.querySelector(
-        'script[src*="challenges.cloudflare.com/turnstile"]'
-      );
-      if (!existingScript) {
-        const script = document.createElement("script");
-        script.src =
-          "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
-        script.async = true;
-        script.defer = true;
-        document.body.appendChild(script);
-      }
-    }
-  }, [isOpen]);
-
-  // Render Turnstile widget when verification form is shown
-  useEffect(() => {
-    if (
-      isOpen &&
-      needsVerification &&
-      !otpSent &&
-      turnstileContainerRef.current
-    ) {
-      const checkTurnstileInterval = setInterval(() => {
-        if (window.turnstile && turnstileContainerRef.current) {
-          clearInterval(checkTurnstileInterval);
-          try {
-            turnstileContainerRef.current.innerHTML = "";
-            window.turnstile.render(turnstileContainerRef.current, {
-              sitekey:
-                process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ||
-                "1x00000000000000000000AA",
-              theme: "light",
-              callback: (tToken) => setTurnstileToken(tToken),
-              "expired-callback": () => setTurnstileToken(null),
-              "error-callback": () => setTurnstileToken(null),
-            });
-          } catch (e) {
-            console.error("Turnstile render error:", e);
-          }
-        }
-      }, 100);
-      return () => clearInterval(checkTurnstileInterval);
-    }
-  }, [isOpen, needsVerification, otpSent]);
-
   // Auto-scroll to latest message
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -196,7 +146,7 @@ export default function useChatbot() {
         const res = await fetch("/api/chat/otp/send", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email, turnstileToken }),
+          body: JSON.stringify({ email }),
         });
         const data = await res.json();
         if (res.ok) {
@@ -210,7 +160,7 @@ export default function useChatbot() {
         setLoading(false);
       }
     },
-    [email, turnstileToken]
+    [email]
   );
 
   const handleVerifyOtp = useCallback(
@@ -383,14 +333,12 @@ export default function useChatbot() {
     messages,
     input,
     setInput,
-    turnstileToken,
     needsVerification,
     setNeedsVerification,
     queriesLeft,
     loadingText,
     suggestedQuestions,
     messagesEndRef,
-    turnstileContainerRef,
     widgetRef,
     toggleButtonRef,
     closeButtonRef,

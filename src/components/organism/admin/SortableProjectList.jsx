@@ -118,6 +118,14 @@ function SortableProjectItem({ project }) {
 
       <div className="flex items-center gap-xs shrink-0 pl-8 md:pl-0">
         <Button
+          href={`/admin/projects/write/${project.id}`}
+          variant="outline"
+          tone="light"
+          size="sm"
+        >
+          Write
+        </Button>
+        <Button
           href={`/admin/projects/edit/${project.id}`}
           variant="outline"
           tone="light"
