@@ -1,26 +1,20 @@
 import ProjectForm from "@/components/organism/admin/ProjectForm";
-import Text from "@/components/atoms/Text";
-import Link from "next/link";
+import AdminPageHeader from "@/components/organism/admin/shared/AdminPageHeader";
 
-export const metadata = { title: "New Project | Admin" };
+export const metadata = {
+  title: "New project — Dhaafin",
+  description: "Add a new project to the portfolio index.",
+};
 
 export default function NewProjectPage() {
   return (
-    <div className="flex flex-col gap-12">
-      <header>
-        <Link 
-          href="/admin/projects" 
-          className="inline-block mb-6 text-[10px] font-bold uppercase tracking-[0.2em] text-white/40 hover:text-white transition-colors"
-        >
-          ← back to projects.
-        </Link>
-        <Text className="text-xs tracking-[0.3em] uppercase font-bold text-white/40 mb-2">
-          Creation Vault
-        </Text>
-        <Text as="h1" className="text-5xl font-black lowercase tracking-tighter">
-          new project<span className="text-primary">.</span>
-        </Text>
-      </header>
+    <div className="flex flex-col gap-section">
+      <AdminPageHeader
+        backHref="/admin/projects"
+        backLabel="Back to projects"
+        title="New project"
+        description="Add a new work to the portfolio index."
+      />
 
       <ProjectForm />
     </div>

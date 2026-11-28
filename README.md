@@ -1,36 +1,41 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# Dhaafin — Personal Portfolio
+
+A personal portfolio and CMS built with **Next.js 16 (App Router)**, **React 19**, **Tailwind CSS v4**, and **Drizzle ORM**, designed with a monochrome **Editorial Paper** (*Literary Minimalism*) aesthetic.
+
+## Stack
+
+- **Framework**: Next.js 16 (App Router, Turbopack, React Compiler)
+- **Styling**: Tailwind CSS v4 with custom Editorial Paper theme tokens (`Newsreader` + `Inter`)
+- **Database**: Drizzle ORM + Turso / LibSQL
+- **Storage**: Vercel Blob (CV PDF delivery via `/cv`)
+- **Admin CMS**: Built-in `/admin` dashboard for managing projects, experiences, certifications, documents, and AI assistant settings
 
 ## Getting Started
 
-First, run the development server:
+1. Install dependencies:
+   ```bash
+   npm install
+   ```
+2. Configure environment variables in `.env.local` (database credentials, admin auth, Vercel Blob store ID, and optional AI/SMTP keys).
+3. Run the development server:
+   ```bash
+   npm run dev
+   ```
+4. Open [http://localhost:3000](http://localhost:3000).
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Scripts
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- `npm run dev` — Start local development server
+- `npm run build` — Build production bundle
+- `npm run start` — Serve production build
+- `npm run lint` — Run ESLint
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+> **Note (Turbopack Dev Cache)**: If Tailwind `@theme` updates in `src/app/globals.css` do not appear during `npm run dev`, clear `.next` and restart the dev server.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Main Routes
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `/` — Editorial landing page (Hero, About, Education, Experience preview, Projects preview)
+- `/projects` — Full published projects index
+- `/experience` — Full professional experience timeline
+- `/cv` — Direct PDF resume download/redirect
+- `/admin` — Content management dashboard

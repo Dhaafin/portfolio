@@ -3,17 +3,22 @@
 import { useState, useRef } from "react";
 import { uploadImageAction } from "@/app/admin/(dashboard)/projects/actions.js";
 import Text from "@/components/atoms/Text";
+import Button from "@/components/atoms/Button";
+import Spinner from "@/components/atoms/Spinner";
 
 export default function ImageUploader({ currentUrl, onUpload, error }) {
   const [uploading, setUploading] = useState(false);
-  const [preview, setPreview] = useState(currentUrl);
+  const [preview, setPreview] = useState(currentUrl || "");
+  const [uploadError, setUploadError] = useState(null);
   const fileInputRef = useRef(null);
 
   const handleUpload = async (event) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
     try {
       setUploading(true);
-      const file = event.target.files[0];
-      if (!file) return;
+      setUploadError(null);
 
       const formData = new FormData();
       formData.append("file", file);
@@ -22,50 +27,104 @@ export default function ImageUploader({ currentUrl, onUpload, error }) {
 
       setPreview(publicUrl);
       onUpload(publicUrl);
-    } catch (error) {
-      alert("Error uploading image!");
-      console.error(error);
+    } catch (err) {
+      setUploadError("Failed to upload image. Please try again.");
+      console.error(err);
     } finally {
       setUploading(false);
+      if (fileInputRef.current) {
+        fileInputRef.current.value = "";
+      }
     }
   };
 
+  const handleRemove = () => {
+    setPreview("");
+    setUploadError(null);
+    onUpload("");
+  };
+
+  const displayError = uploadError || error;
+
   return (
-    <div className="flex flex-col gap-2">
-      <label className="text-[10px] uppercase tracking-widest text-white/40 font-bold ml-1">
-        Project Thumbnail
-      </label>
-      
-      <div 
+    <div className="flex flex-col gap-sm">
+      <div className="flex items-baseline justify-between gap-sm">
+        <Text as="label" variant="body-sm" tone="light-muted">
+          Project thumbnail
+        </Text>
+
+        {preview && !uploading && (
+          <div className="flex items-baseline gap-md">
+            <Button
+              variant="link-muted"
+              tone="light"
+              onClick={() => fileInputRef.current?.click()}
+              className="font-label text-body-sm"
+            >
+              Replace
+            </Button>
+            <Button
+              variant="tertiary"
+              tone="danger"
+              size="sm"
+              onClick={handleRemove}
+            >
+              Remove
+            </Button>
+          </div>
+        )}
+      </div>
+
+      <button
+        type="button"
         onClick={() => fileInputRef.current?.click()}
-        className={`relative w-full aspect-[16/9] bg-white/5 border border-dashed border-white/10 rounded-2xl overflow-hidden cursor-pointer group hover:border-primary/50 transition-all flex flex-col items-center justify-center ${error ? 'border-red-500/50' : ''}`}
+        disabled={uploading}
+        className={[
+          "relative w-full aspect-[16/9] border bg-light-surface-container-low overflow-hidden cursor-pointer group transition-colors duration-150 ease-link-hover flex flex-col items-center justify-center rounded-none focus-visible:outline focus-visible:outline-1 focus-visible:outline-light-on-surface disabled:cursor-wait",
+          displayError
+            ? "border-[#8B2626]"
+            : "border-light-outline-variant hover:border-light-outline",
+        ].join(" ")}
       >
         {preview ? (
           <>
-            <img src={preview} alt="Preview" className="w-full h-full object-cover opacity-60 group-hover:opacity-100 transition-opacity duration-500" />
-            <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-              <Text className="text-[10px] font-bold uppercase tracking-[0.2em] text-white">Change Image</Text>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={preview}
+              alt="Project thumbnail preview"
+              className="w-full h-full object-cover"
+            />
+            <div className="absolute inset-0 bg-dark-surface/60 opacity-0 group-hover:opacity-100 transition-opacity duration-150 flex items-center justify-center">
+              <Text as="span" variant="label" tone="dark">
+                Replace image
+              </Text>
             </div>
           </>
         ) : (
-          <div className="flex flex-col items-center gap-2 opacity-40 group-hover:opacity-100 transition-opacity">
-            <div className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center">
-              <span className="text-xl">+</span>
-            </div>
-            <Text className="text-[10px] font-bold uppercase tracking-widest">
-              {uploading ? "Uploading..." : "Upload cinematic cover"}
+          <div className="flex flex-col items-center gap-xs px-md text-center">
+            <Text
+              as="span"
+              variant="label"
+              tone="light"
+              className="group-hover:underline decoration-light-outline underline-offset-4"
+            >
+              {uploading ? "Uploading..." : "+ Upload cover image"}
+            </Text>
+            <Text as="span" variant="body-sm" tone="light-muted">
+              16:9 recommended · PNG, JPG, or WebP
             </Text>
           </div>
         )}
 
         {uploading && (
-          <div className="absolute inset-0 bg-black/60 flex items-center justify-center">
-            <div className="w-12 h-[2px] bg-white/10 overflow-hidden relative">
-              <div className="absolute inset-0 bg-primary animate-progress" style={{ width: '50%' }} />
-            </div>
+          <div className="absolute inset-0 bg-light-surface/85 flex items-center justify-center gap-sm">
+            <Spinner size="sm" tone="light" />
+            <Text as="span" variant="body-sm" tone="light">
+              Uploading...
+            </Text>
           </div>
         )}
-      </div>
+      </button>
 
       <input
         type="file"
@@ -75,10 +134,10 @@ export default function ImageUploader({ currentUrl, onUpload, error }) {
         className="hidden"
       />
 
-      {error && (
-        <span className="text-[10px] text-red-500 font-bold uppercase tracking-tighter mt-1 ml-1">
-          {error}
-        </span>
+      {displayError && (
+        <Text as="p" variant="body-sm" className="text-[#8B2626]">
+          {displayError}
+        </Text>
       )}
     </div>
   );

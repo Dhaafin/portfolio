@@ -3,73 +3,69 @@
 import { Reorder, useDragControls } from "framer-motion";
 import { useState, useTransition } from "react";
 import Link from "next/link";
+import Text from "@/components/atoms/Text";
+import Button from "@/components/atoms/Button";
+import Spinner from "@/components/atoms/Spinner";
+import AdminDragHandle from "@/components/organism/admin/shared/AdminDragHandle";
+import AdminNotice from "@/components/organism/admin/shared/AdminNotice";
 import DeleteExperienceButton from "@/components/organism/admin/DeleteExperienceButton";
 import { reorderExperiences } from "@/app/admin/(dashboard)/experience/actions";
 
-function DragHandle({ controls }) {
-  return (
-    <div
-      onPointerDown={(e) => controls.start(e)}
-      className="cursor-grab active:cursor-grabbing p-2 text-white/20 hover:text-white/60 transition-colors touch-none shrink-0"
-      title="Drag to reorder"
-    >
-      <svg width="10" height="16" viewBox="0 0 10 16" fill="currentColor">
-        <circle cx="2.5" cy="2.5" r="1.5" />
-        <circle cx="7.5" cy="2.5" r="1.5" />
-        <circle cx="2.5" cy="8" r="1.5" />
-        <circle cx="7.5" cy="8" r="1.5" />
-        <circle cx="2.5" cy="13.5" r="1.5" />
-        <circle cx="7.5" cy="13.5" r="1.5" />
-      </svg>
-    </div>
-  );
-}
-
 function SortableExperienceItem({ exp }) {
   const controls = useDragControls();
+  const metaParts = [exp.role, exp.period || exp.year, exp.era].filter(Boolean);
 
   return (
     <Reorder.Item
-      as="div"
+      as="li"
       value={exp}
       dragListener={false}
       dragControls={controls}
-      className="group p-4 sm:p-5 bg-white/[0.02] border border-white/10 rounded-xl flex flex-col md:flex-row md:items-center justify-between hover:bg-white/[0.04] transition-colors gap-4"
-      whileDrag={{ scale: 1.01, boxShadow: "0 8px 32px rgba(0,0,0,0.4)", zIndex: 10 }}
+      whileDrag={{
+        backgroundColor: "#F3F1EC",
+        outline: "1px solid #C9C6BE",
+        zIndex: 20,
+      }}
+      className="group border-b border-light-outline-variant bg-light-surface hover:bg-light-surface-container-low transition-colors duration-150 ease-link-hover py-md px-sm md:px-md flex flex-col md:flex-row md:items-center justify-between gap-md"
     >
-      <div className="flex items-center gap-3 min-w-0">
-        <DragHandle controls={controls} />
-        <div
-          className="w-10 h-10 rounded-lg flex items-center justify-center border border-white/10 shrink-0"
-          style={{ backgroundColor: `${exp.color || "hsl(217, 91%, 60%)"}10` }}
-        >
-          <div
-            className="w-2 h-2 rounded-full"
-            style={{ backgroundColor: exp.color || "hsl(217, 91%, 60%)" }}
-          />
-        </div>
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2 mb-1">
-            <h3 className="text-sm font-medium text-white tracking-tight truncate">
+      <div className="flex items-center gap-md min-w-0">
+        <AdminDragHandle
+          controls={controls}
+          label={`Reorder ${exp.company}`}
+        />
+
+        <div className="flex flex-col gap-0.5 min-w-0">
+          <Link
+            href={`/admin/experience/edit/${exp.id}`}
+            className="self-start max-w-full truncate focus-visible:outline focus-visible:outline-1 focus-visible:outline-light-on-surface rounded-xs"
+          >
+            <Text
+              as="span"
+              variant="headline-sm"
+              tone="light"
+              className="group-hover:underline decoration-light-outline underline-offset-4"
+            >
               {exp.company}
-            </h3>
-            <span className="px-2 py-0.5 rounded bg-white/5 text-muted text-[10px] font-normal uppercase tracking-wider">
-              {exp.year}
-            </span>
-          </div>
-          <p className="text-xs text-muted/70 font-normal">
-            {exp.role} — {exp.era}
-          </p>
+            </Text>
+          </Link>
+
+          {metaParts.length > 0 && (
+            <Text as="p" variant="body-sm" tone="light-muted" tabular>
+              {metaParts.join(" · ")}
+            </Text>
+          )}
         </div>
       </div>
 
-      <div className="flex items-center gap-2 shrink-0 md:opacity-0 md:group-hover:opacity-100 transition-opacity">
-        <Link
+      <div className="flex items-center gap-xs shrink-0 pl-8 md:pl-0">
+        <Button
           href={`/admin/experience/edit/${exp.id}`}
-          className="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-white text-xs font-normal transition-colors text-center"
+          variant="outline"
+          tone="light"
+          size="sm"
         >
           Edit
-        </Link>
+        </Button>
         <DeleteExperienceButton id={exp.id} company={exp.company} />
       </div>
     </Reorder.Item>
@@ -79,43 +75,68 @@ function SortableExperienceItem({ exp }) {
 export default function SortableExperienceList({ initialItems }) {
   const [items, setItems] = useState(initialItems);
   const [isDirty, setIsDirty] = useState(false);
+  const [saveError, setSaveError] = useState(null);
   const [isPending, startTransition] = useTransition();
 
   function handleReorder(newItems) {
     setItems(newItems);
     setIsDirty(true);
+    setSaveError(null);
   }
 
   function handleSave() {
+    setSaveError(null);
     startTransition(async () => {
-      await reorderExperiences(items.map((item, i) => ({ id: item.id, order: i })));
+      const result = await reorderExperiences(
+        items.map((item, index) => ({ id: item.id, order: index }))
+      );
+
+      if (result?.error) {
+        setSaveError(result.error);
+        return;
+      }
+
       setIsDirty(false);
     });
   }
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-md">
+      {saveError && <AdminNotice tone="error">{saveError}</AdminNotice>}
+
       {isDirty && (
-        <div className="flex items-center justify-between p-4 bg-indigo-500/10 border border-indigo-500/20 rounded-xl">
-          <span className="text-xs text-white/70 font-normal">
-            Order changed — save to apply new ordering.
-          </span>
-          <button
-            onClick={handleSave}
-            disabled={isPending}
-            className="px-4 py-1.5 rounded-lg bg-white text-black text-xs font-normal hover:bg-neutral-200 disabled:opacity-40 transition-all cursor-pointer"
-          >
-            {isPending ? "Saving…" : "Save Order"}
-          </button>
-        </div>
+        <AdminNotice
+          tone="neutral"
+          action={
+            <Button
+              variant="solid"
+              tone="light"
+              size="sm"
+              onClick={handleSave}
+              disabled={isPending}
+              className="gap-xs"
+            >
+              {isPending ? (
+                <>
+                  <Spinner size="xs" tone="dark" />
+                  <span>Saving...</span>
+                </>
+              ) : (
+                "Save order"
+              )}
+            </Button>
+          }
+        >
+          Order changed — save to apply new ordering.
+        </AdminNotice>
       )}
 
       <Reorder.Group
-        as="div"
+        as="ul"
         axis="y"
         values={items}
         onReorder={handleReorder}
-        className="flex flex-col gap-2.5"
+        className="flex flex-col border-t border-light-outline-variant"
       >
         {items.map((exp) => (
           <SortableExperienceItem key={exp.id} exp={exp} />

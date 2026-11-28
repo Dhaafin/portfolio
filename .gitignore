@@ -1,8 +1,17 @@
 # See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
 
 
-# agent
+# agent & local docs
 .agents
+AGENTS.md
+CLAUDE.md
+/docs/
+docs/
+
+# scratch
+/scratch/
+scratch/
+*.scratch.*
 
 # dependencies
 /node_modules

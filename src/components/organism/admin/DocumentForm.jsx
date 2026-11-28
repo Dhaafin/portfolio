@@ -1,98 +1,121 @@
 "use client";
 
 import { useState } from "react";
-import { createDocument, updateDocument } from "@/app/admin/(dashboard)/documents/actions";
-import Text from "@/components/atoms/Text";
+import {
+  createDocument,
+  updateDocument,
+} from "@/app/admin/(dashboard)/documents/actions";
+import Input from "@/components/atoms/Input";
+import Select from "@/components/atoms/Select";
+import Textarea from "@/components/atoms/Textarea";
+import Button from "@/components/atoms/Button";
 import Spinner from "@/components/atoms/Spinner";
+import AdminSection from "@/components/organism/admin/shared/AdminSection";
+import AdminNotice from "@/components/organism/admin/shared/AdminNotice";
 
 export default function DocumentForm({ document = null }) {
   const [error, setError] = useState(null);
   const [isPending, setIsPending] = useState(false);
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const handleSubmit = async (event) => {
+    event.preventDefault();
     setIsPending(true);
     setError(null);
 
-    const formData = new FormData(e.target);
-    
-    let result;
-    if (document) {
-      result = await updateDocument(document.id, formData);
-    } else {
-      result = await createDocument(formData);
-    }
+    const formData = new FormData(event.currentTarget);
 
-    if (result?.error) {
-      setError(result.error);
+    try {
+      const result = document
+        ? await updateDocument(document.id, formData)
+        : await createDocument(formData);
+
+      if (result?.error) {
+        setError(result.error);
+        setIsPending(false);
+      }
+    } catch (err) {
+      if (err?.digest?.startsWith?.("NEXT_REDIRECT")) {
+        throw err;
+      }
+      setError("An unexpected error occurred.");
       setIsPending(false);
     }
   };
 
   return (
-    <form onSubmit={handleSubmit} className="max-w-3xl flex flex-col gap-8 pb-20">
-      {error && (
-        <div className="p-4 bg-red-500/10 border border-red-500/20 rounded-xl text-red-500 text-xs font-bold uppercase tracking-widest">
-          {error}
-        </div>
-      )}
+    <form
+      onSubmit={handleSubmit}
+      className="flex flex-col gap-section max-w-3xl"
+    >
+      {error && <AdminNotice tone="error">{error}</AdminNotice>}
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div className="flex flex-col gap-2">
-          <label className="text-[10px] font-black uppercase tracking-widest text-white/40 ml-1">Title.</label>
-          <input
+      <AdminSection id="document-metadata" title="Metadata">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-lg">
+          <Input
+            id="title"
             name="title"
-            required
+            label="Title"
             defaultValue={document?.title}
-            placeholder="e.g., Curriculum Vitae / Biography"
-            className="bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm focus:border-white/20 outline-none transition-all text-white"
+            placeholder="e.g. Curriculum vitae or biography"
+            required
           />
-        </div>
 
-        <div className="flex flex-col gap-2">
-          <label className="text-[10px] font-black uppercase tracking-widest text-white/40 ml-1">Category.</label>
-          <select
+          <Select
+            id="category"
             name="category"
+            label="Category"
             defaultValue={document?.category || "general"}
-            className="bg-[#111] border border-white/10 rounded-xl px-4 py-3 text-sm focus:border-white/20 outline-none transition-all text-white cursor-pointer"
           >
-            <option value="general">General Context</option>
-            <option value="resume">Resume / CV Details</option>
+            <option value="general">General context</option>
+            <option value="resume">Resume / CV details</option>
             <option value="projects">Projects narrative</option>
             <option value="about">About / Bio</option>
-          </select>
+          </Select>
         </div>
-      </div>
+      </AdminSection>
 
-      <div className="flex flex-col gap-2">
-        <label className="text-[10px] font-black uppercase tracking-widest text-white/40 ml-1">Document Content (Markdown / Plain Text).</label>
-        <textarea
-          name="content"
-          required
-          rows="15"
-          defaultValue={document?.content}
-          placeholder="Enter the detailed document text here for the chatbot to use as RAG context..."
-          className="bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm focus:border-white/20 outline-none transition-all resize-y text-white"
-          data-lenis-prevent
-        />
-      </div>
-
-      <button
-        type="submit"
-        disabled={isPending}
-        className="w-full md:w-max px-12 py-4 rounded-xl bg-white text-black text-xs font-black uppercase tracking-widest hover:scale-[1.02] active:scale-[0.98] transition-all disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer"
+      <AdminSection
+        id="document-content"
+        title="Content"
+        className="pt-lg border-t border-light-outline-variant"
       >
-        {isPending ? (
-          <>
-            <Spinner size="xs" color="black" />
-            <span>Saving changes...</span>
-          </>
-        ) : document ? (
-          "Update Document"
-        ) : (
-          "Create Document"
-        )}
-      </button>
+        <Textarea
+          id="content"
+          name="content"
+          label="Document text"
+          hint="Markdown or plain text used as RAG knowledgebase context by the portfolio chatbot."
+          rows={15}
+          defaultValue={document?.content}
+          placeholder="Enter detailed context for the portfolio assistant..."
+          className="resize-y"
+          required
+        />
+      </AdminSection>
+
+      <div className="pt-lg border-t border-light-outline-variant flex flex-wrap items-center gap-sm">
+        <Button
+          type="submit"
+          variant="solid"
+          tone="light"
+          disabled={isPending}
+          className="gap-sm"
+        >
+          {isPending ? (
+            <>
+              <Spinner size="xs" tone="dark" />
+              <span>Saving...</span>
+            </>
+          ) : document ? (
+            "Update document"
+          ) : (
+            "Create document"
+          )}
+        </Button>
+
+        <Button href="/admin/documents" variant="outline" tone="light">
+          Cancel
+        </Button>
+      </div>
     </form>
   );
 }

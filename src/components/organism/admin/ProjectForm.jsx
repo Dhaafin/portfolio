@@ -4,8 +4,13 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
-import Text from "@/components/atoms/Text";
+import Input from "@/components/atoms/Input";
+import Textarea from "@/components/atoms/Textarea";
+import Checkbox from "@/components/atoms/Checkbox";
+import Button from "@/components/atoms/Button";
 import Spinner from "@/components/atoms/Spinner";
+import AdminSection from "@/components/organism/admin/shared/AdminSection";
+import AdminNotice from "@/components/organism/admin/shared/AdminNotice";
 import {
   createProject,
   updateProject,
@@ -28,12 +33,15 @@ const projectSchema = z.object({
     .nullable()
     .refine((val) => {
       if (!val) return true;
-      const urls = val.split(",").map(u => u.trim()).filter(Boolean);
-      return urls.every(url => {
+      const urls = val
+        .split(",")
+        .map((u) => u.trim())
+        .filter(Boolean);
+      return urls.every((url) => {
         try {
           new URL(url);
           return true;
-        } catch (e) {
+        } catch {
           return false;
         }
       });
@@ -57,7 +65,7 @@ const projectSchema = z.object({
 export default function ProjectForm({ initialData, id }) {
   const [isPending, setIsPending] = useState(false);
   const [error, setError] = useState(null);
- 
+
   const {
     register,
     handleSubmit,
@@ -119,10 +127,13 @@ export default function ProjectForm({ initialData, id }) {
 
       if (result?.error) {
         setError(result.error);
+        setIsPending(false);
       }
-    } catch (e) {
+    } catch (err) {
+      if (err?.digest?.startsWith?.("NEXT_REDIRECT")) {
+        throw err;
+      }
       setError("An unexpected error occurred.");
-    } finally {
       setIsPending(false);
     }
   };
@@ -130,206 +141,177 @@ export default function ProjectForm({ initialData, id }) {
   return (
     <form
       onSubmit={handleSubmit(onSubmit)}
-      className="flex flex-col gap-8 max-w-2xl"
+      className="flex flex-col gap-section max-w-3xl"
     >
-      {error && (
-        <div className="p-4 bg-red-500/10 border border-red-500/20 rounded-xl text-red-500 text-xs font-bold uppercase tracking-widest">
-          {error}
+      {error && <AdminNotice tone="error">{error}</AdminNotice>}
+
+      <AdminSection id="project-basics" title="Basics">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-lg">
+          <Input
+            id="title"
+            label="Title"
+            placeholder="Project title"
+            error={errors.title?.message}
+            {...register("title")}
+          />
+          <Input
+            id="role"
+            label="Role"
+            placeholder="Frontend developer"
+            error={errors.role?.message}
+            {...register("role")}
+          />
+          <Input
+            id="year"
+            label="Year"
+            placeholder="2026"
+            error={errors.year?.message}
+            {...register("year")}
+          />
+          <Input
+            id="project_type"
+            label="Project type"
+            placeholder="Web application, design system, CLI tool"
+            error={errors.project_type?.message}
+            {...register("project_type")}
+          />
         </div>
-      )}
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <FormField
-          label="Title"
-          id="title"
-          register={register}
-          error={errors.title?.message}
-          placeholder="Project Title"
-        />
-        <FormField
-          label="Role"
-          id="role"
-          register={register}
-          error={errors.role?.message}
-          placeholder="Frontend Developer"
-        />
-        <FormField
-          label="Year"
-          id="year"
-          register={register}
-          error={errors.year?.message}
-          placeholder="2026"
-        />
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <FormField
-          label="Project Type"
-          id="project_type"
-          register={register}
-          error={errors.project_type?.message}
-          placeholder="web application, design system, CLI tool"
-        />
-        <FormField
-          label="Technologies (comma-separated)"
+        <Input
           id="technologies"
-          register={register}
+          label="Technologies"
+          hint="Comma-separated list, e.g. Next.js, Tailwind CSS, React, Go."
+          placeholder="Next.js, Tailwind CSS, React, Go"
           error={errors.technologies?.message}
-          placeholder="next.js, tailwind css, react, go"
+          {...register("technologies")}
         />
-      </div>
+      </AdminSection>
 
-      <div className="flex flex-col gap-2">
-        <label className="text-[10px] uppercase tracking-widest text-white/40 font-bold ml-1">
-          Description
-        </label>
-        <textarea
-          {...register("description")}
+      <AdminSection
+        id="project-narrative"
+        title="Narrative"
+        className="pt-lg border-t border-light-outline-variant"
+      >
+        <Textarea
+          id="description"
+          label="Description"
           rows={3}
-          className="w-full bg-white/5 border border-white/10 rounded-2xl p-4 text-sm focus:outline-none focus:border-primary/50 transition-all resize-none"
           placeholder="Describe the project briefly..."
-          data-lenis-prevent
+          error={errors.description?.message}
+          className="resize-none"
+          {...register("description")}
         />
-        {errors.description && (
-          <span className="text-[10px] text-red-500 font-bold uppercase tracking-tighter mt-1 ml-1">
-            {errors.description.message}
-          </span>
-        )}
-      </div>
 
-      <div className="flex flex-col gap-2">
-        <label className="text-[10px] uppercase tracking-widest text-white/40 font-bold ml-1">
-          Detailed Story / Insights (Markdown supported)
-        </label>
-        <textarea
-          {...register("details")}
-          rows={6}
-          className="w-full bg-white/5 border border-white/10 rounded-2xl p-4 text-sm focus:outline-none focus:border-primary/50 transition-all resize-y"
+        <Textarea
+          id="details"
+          label="Detailed story and insights"
+          hint="Markdown supported — engineering context, trade-offs, and outcomes."
+          rows={7}
           placeholder="Long-form engineering details, challenges, solutions..."
-          data-lenis-prevent
+          error={errors.details?.message}
+          className="resize-y"
+          {...register("details")}
         />
-        {errors.details && (
-          <span className="text-[10px] text-red-500 font-bold uppercase tracking-tighter mt-1 ml-1">
-            {errors.details.message}
-          </span>
-        )}
-      </div>
+      </AdminSection>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <FormField
-          label="GitHub URL(s) (comma-separated for multiple)"
-          id="github_url"
-          register={register}
-          error={errors.github_url?.message}
-          placeholder="https://github.com/fe, https://github.com/be"
-        />
-        <FormField
-          label="Demo URL (Optional)"
-          id="demo_url"
-          register={register}
-          error={errors.demo_url?.message}
-          placeholder="https://demo.com/..."
-        />
-      </div>
-
-      <FormField
-        label="Video Demo URL (YouTube / Loom / MP4 - Optional)"
-        id="video_url"
-        register={register}
-        error={errors.video_url?.message}
-        placeholder="https://youtube.com/watch?v=... or https://loom.com/share/..."
-      />
-
-      <ImageUploader 
-        currentUrl={initialData?.image_url} 
-        onUpload={(url) => setValue("image_url", url)} 
-        error={errors.image_url?.message}
-      />
-
-      <div className="flex items-center gap-12 border-t border-white/5 pt-8">
-        <div className="flex items-center gap-3">
-          <input
-            type="checkbox"
-            id="is_published"
-            {...register("is_published")}
-            className="w-4 h-4 rounded bg-white/5 border-white/10 text-primary focus:ring-0 focus:ring-offset-0 transition-all cursor-pointer"
+      <AdminSection
+        id="project-media"
+        title="Links and media"
+        className="pt-lg border-t border-light-outline-variant"
+      >
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-lg">
+          <Input
+            id="github_url"
+            label="GitHub URL(s)"
+            hint="Comma-separated for multiple repositories."
+            placeholder="https://github.com/fe, https://github.com/be"
+            error={errors.github_url?.message}
+            {...register("github_url")}
           />
-          <label
-            htmlFor="is_published"
-            className="text-xs font-bold uppercase tracking-widest text-white/60 cursor-pointer"
-          >
-            Published
-          </label>
+          <Input
+            id="demo_url"
+            label="Demo URL"
+            hint="Optional live deployment link."
+            placeholder="https://demo.example.com"
+            error={errors.demo_url?.message}
+            {...register("demo_url")}
+          />
         </div>
 
-        <div className="flex items-center gap-3">
-          <input
-            type="checkbox"
-            id="is_featured"
-            {...register("is_featured")}
-            className="w-4 h-4 rounded bg-white/5 border-white/10 text-primary focus:ring-0 focus:ring-offset-0 transition-all cursor-pointer"
-          />
-          <label
-            htmlFor="is_featured"
-            className="text-xs font-bold uppercase tracking-widest text-white/60 cursor-pointer"
-          >
-            Featured / Highlighted
-          </label>
-        </div>
+        <Input
+          id="video_url"
+          label="Video demo URL"
+          hint="Optional YouTube, Loom, or MP4 link."
+          placeholder="https://youtube.com/watch?v=... or https://loom.com/share/..."
+          error={errors.video_url?.message}
+          {...register("video_url")}
+        />
 
-        <div className="flex items-center gap-4 flex-1">
-          <label className="text-[10px] uppercase tracking-widest text-white/40 font-bold whitespace-nowrap">
-            Order
-          </label>
-          <input
+        <ImageUploader
+          currentUrl={initialData?.image_url}
+          onUpload={(url) =>
+            setValue("image_url", url, { shouldValidate: true })
+          }
+          error={errors.image_url?.message}
+        />
+      </AdminSection>
+
+      <AdminSection
+        id="project-publishing"
+        title="Publishing"
+        className="pt-lg border-t border-light-outline-variant"
+      >
+        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-lg">
+          <div className="flex flex-col gap-md">
+            <Checkbox
+              id="is_published"
+              label="Published"
+              description="Visible on the public projects index."
+              {...register("is_published")}
+            />
+            <Checkbox
+              id="is_featured"
+              label="Featured"
+              description="Prioritized in the landing page preview."
+              {...register("is_featured")}
+            />
+          </div>
+
+          <Input
+            id="order"
             type="number"
+            label="Order"
+            error={errors.order?.message}
+            wrapperClassName="w-28 shrink-0"
             {...register("order", { valueAsNumber: true })}
-            className="w-20 bg-white/5 border border-white/10 rounded-xl px-4 py-2 text-xs focus:outline-none focus:border-primary/50 transition-all"
           />
         </div>
+      </AdminSection>
+
+      <div className="pt-lg border-t border-light-outline-variant flex flex-wrap items-center gap-sm">
+        <Button
+          type="submit"
+          variant="solid"
+          tone="light"
+          disabled={isPending}
+          className="gap-sm"
+        >
+          {isPending ? (
+            <>
+              <Spinner size="xs" tone="dark" />
+              <span>Saving...</span>
+            </>
+          ) : id ? (
+            "Update project"
+          ) : (
+            "Create project"
+          )}
+        </Button>
+
+        <Button href="/admin/projects" variant="outline" tone="light">
+          Cancel
+        </Button>
       </div>
-
-      <button
-        type="submit"
-        disabled={isPending}
-        className="mt-4 px-12 py-4 rounded-full bg-white text-black text-xs font-black uppercase tracking-[0.2em] hover:scale-105 active:scale-95 disabled:opacity-50 disabled:scale-100 transition-all flex items-center justify-center gap-2 cursor-pointer"
-      >
-        {isPending ? (
-          <>
-            <Spinner size="xs" color="black" />
-            <span>Syncing...</span>
-          </>
-        ) : id ? (
-          "Update Project"
-        ) : (
-          "Create Project"
-        )}
-      </button>
     </form>
-  );
-}
-
-function FormField({ label, id, register, error, placeholder, type = "text" }) {
-  return (
-    <div className="flex flex-col gap-2">
-      <label
-        htmlFor={id}
-        className="text-[10px] uppercase tracking-widest text-white/40 font-bold ml-1"
-      >
-        {label}
-      </label>
-      <input
-        type={type}
-        id={id}
-        {...register(id)}
-        placeholder={placeholder}
-        className="w-full bg-white/5 border border-white/10 rounded-2xl px-4 py-3 text-sm focus:outline-none focus:border-primary/50 transition-all"
-      />
-      {error && (
-        <span className="text-[10px] text-red-500 font-bold uppercase tracking-tighter mt-1 ml-1">
-          {error}
-        </span>
-      )}
-    </div>
   );
 }

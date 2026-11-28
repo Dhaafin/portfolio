@@ -1,51 +1,43 @@
-// components/Text.jsx
+const VARIANT_CLASSES = {
+  display: "font-display text-display-lg-mobile md:text-display-lg text-balance",
+  "display-mobile": "font-display text-display-lg-mobile",
+  "headline-md": "font-headline text-headline-md",
+  "headline-sm": "font-headline text-headline-sm",
+  "body-lg": "font-body text-body-lg text-pretty",
+  "body-md": "font-body text-body-md text-pretty",
+  "body-sm": "font-body text-body-sm",
+  label: "font-label text-label-md",
+};
 
-import React from 'react';
+const TONE_CLASSES = {
+  light: "text-light-on-surface",
+  "light-muted": "text-light-muted",
+  dark: "text-dark-on-surface",
+  "dark-muted": "text-dark-muted",
+  inherit: "",
+};
 
-/**
- * A flexible text component that renders as a specified HTML element (h1/h2/etc.),
- * accepts standard className, and custom props for font family.
- *
- * @param {object} props - Component properties.
- * @param {('h1'|'h2'|'h3'|'h4'|'h5'|'h6'|'p'|'span'|'div')} [props.as] - The HTML element to render the component as. Defaults to 'p'.
- * @param {string} [props.font] - Custom font to use ('poppins' or 'inter').
- * @param {string} [props.className] - Standard CSS class names for styling.
- * @param {React.ReactNode} props.children - The content to be rendered.
- */
 export default function Text({
-    as: Component = 'p',
-    font,
-    className = '',
-    children,
-    ...rest
+  as: Component = "p",
+  variant = "body-md",
+  tone,
+  tabular = false,
+  className = "",
+  children,
+  ...rest
 }) {
-    const baseClasses = 'text-base leading-relaxed';
+  const classes = [
+    VARIANT_CLASSES[variant] || VARIANT_CLASSES["body-md"],
+    tone ? TONE_CLASSES[tone] : "",
+    tabular ? "tabular-nums" : "",
+    className,
+  ]
+    .filter(Boolean)
+    .join(" ");
 
-    let fontClass = '';
-    switch (font) {
-        case 'poppins':
-            fontClass = 'font-poppins';
-            break;
-        case 'inter':
-            fontClass = 'font-inter';
-            break;
-        case 'jost':
-            fontClass = 'font-sans'; // font-sans is now mapped to Jost
-            break;
-        default:
-            fontClass = 'font-sans'; // Default font set in Tailwind or CSS
-            break;
-    }
-
-    const finalClasses = [
-        baseClasses,
-        fontClass,
-        className,
-    ].filter(Boolean).join(' ');
-
-    return (
-        <Component className={finalClasses} {...rest}>
-            {children}
-        </Component>
-    );
+  return (
+    <Component className={classes} {...rest}>
+      {children}
+    </Component>
+  );
 }

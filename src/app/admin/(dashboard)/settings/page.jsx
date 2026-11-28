@@ -1,8 +1,13 @@
-import CVUploader from "@/components/organism/admin/CVUploader";
+import AdminPageHeader from "@/components/organism/admin/shared/AdminPageHeader";
+import AdminSection from "@/components/organism/admin/shared/AdminSection";
 import AISettingsCard from "@/components/organism/admin/AISettingsCard";
+import CVUploader from "@/components/organism/admin/CVUploader";
 import { getAISettings } from "@/services/aiSettings.js";
 
-export const metadata = { title: "Settings | Admin" };
+export const metadata = {
+  title: "Settings — Dhaafin",
+  description: "AI assistant configuration and curriculum vitae upload.",
+};
 
 export default async function AdminSettingsPage() {
   const aiSettings = await getAISettings();
@@ -12,38 +17,35 @@ export default async function AdminSettingsPage() {
   };
 
   return (
-    <div className="flex flex-col gap-10">
-      <header className="pb-6 border-b border-white/10">
-        <h1 className="text-2xl sm:text-3xl font-medium tracking-tight text-white">
-          Settings
-        </h1>
-        <p className="text-xs text-muted font-normal mt-1">
-          AI assistant configuration and curriculum vitae upload
-        </p>
-      </header>
+    <div className="flex flex-col gap-section">
+      <AdminPageHeader
+        title="Settings"
+        description="AI assistant configuration and curriculum vitae."
+      />
 
-      <section className="flex flex-col gap-4">
-        <h2 className="text-xs uppercase tracking-wider text-muted font-normal">
-          AI Assistant Configuration
-        </h2>
-
-        <div className="p-5 bg-white/[0.02] border border-white/10 rounded-xl">
+      <AdminSection
+        id="ai-settings"
+        title="AI assistant"
+        description="Control public availability, model provider, and response temperature."
+      >
+        <div className="border border-light-outline-variant bg-light-surface p-lg max-w-3xl">
           <AISettingsCard
             initialSettings={aiSettings}
             configuredProviders={configuredProviders}
           />
         </div>
-      </section>
+      </AdminSection>
 
-      <section className="flex flex-col gap-4">
-        <h2 className="text-xs uppercase tracking-wider text-muted font-normal">
-          Curriculum Vitae (CV)
-        </h2>
-
-        <div className="p-5 bg-white/[0.02] border border-white/10 rounded-xl">
+      <AdminSection
+        id="curriculum-vitae"
+        title="Curriculum vitae"
+        description="Upload a PDF to immediately replace the file served at /cv."
+        className="pt-lg border-t border-light-outline-variant"
+      >
+        <div className="border border-light-outline-variant bg-light-surface p-lg max-w-3xl">
           <CVUploader />
         </div>
-      </section>
+      </AdminSection>
     </div>
   );
 }

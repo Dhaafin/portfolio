@@ -1,7 +1,10 @@
 "use client";
 
 import Text from "@/components/atoms/Text";
+import Input from "@/components/atoms/Input";
+import Button from "@/components/atoms/Button";
 import Spinner from "@/components/atoms/Spinner";
+import { CHAT_CONFIG } from "@/config/chat.config.js";
 
 export default function OtpGate({
   loading,
@@ -15,141 +18,135 @@ export default function OtpGate({
   handleVerifyOtp,
   setNeedsVerification,
   setOtpSent,
-  telemetryIndex,
   turnstileContainerRef,
   turnstileToken,
-  hasTurnstileKey
+  hasTurnstileKey,
 }) {
   return (
-    <div className="absolute inset-0 bg-black/90 backdrop-blur-md flex flex-col justify-center p-8 z-10">
+    <div className="absolute inset-0 bg-light-surface px-lg py-xl flex flex-col justify-center z-10 overflow-y-auto">
       {loading ? (
-        // Gamified Loading Screen
-        <div className="flex flex-col items-center justify-center gap-6">
-          <div className="relative w-16 h-16 flex items-center justify-center">
-            <div className="absolute inset-0 rounded-full border border-[#A78BFA]/20 animate-ping" />
-            <Spinner size="xl" color="primary" className="absolute animate-spin" />
-            <div className="w-2 h-2 rounded-full bg-[#A78BFA]" />
-          </div>
-
-          <div className="flex flex-col items-center gap-1 text-center">
-            <Text className="text-[9px] uppercase tracking-[0.22em] font-black text-[#A78BFA]">
-              secure connection active
+        <div className="flex flex-col items-start gap-md py-xl">
+          <Spinner size="sm" tone="light" />
+          <div className="flex flex-col gap-xs">
+            <Text as="p" variant="headline-sm" tone="light">
+              {otpSent ? "Verifying code…" : "Sending verification code…"}
             </Text>
-            <Text className="text-lg font-black text-white tracking-tight lowercase font-jost">
-              transmitting otp.
+            <Text as="p" variant="body-sm" tone="light-muted">
+              Please wait a moment.
             </Text>
-          </div>
-
-          {/* Progress Bar */}
-          <div className="w-full bg-white/5 border border-white/10 rounded-full h-1 overflow-hidden">
-            <div
-              className="bg-[#A78BFA] h-full transition-all duration-300 ease-out"
-              style={{ width: `${(telemetryIndex + 1) * 20}%` }}
-            />
-          </div>
-
-          {/* Telemetry Logs Terminal */}
-          <div className="w-full bg-black/50 border border-white/5 p-4 rounded-xl font-mono text-[9px] text-white/40 flex flex-col gap-1 text-left min-h-[90px] justify-end">
-            {Array.from({ length: telemetryIndex + 1 }).map((_, logIdx) => {
-              const logs = [
-                "establishing handshake...",
-                "resolving captcha challenge...",
-                "connecting to smtp.gmail.com...",
-                "signing payload tokens...",
-                "code dispatched. check your inbox."
-              ];
-              const isActive = logIdx === telemetryIndex;
-              return (
-                <div key={logIdx} className={`${isActive ? "text-[#A78BFA] font-bold" : "text-white/30"}`}>
-                  &gt; {logs[logIdx]}
-                </div>
-              );
-            })}
           </div>
         </div>
       ) : (
-        <>
-          <Text className="text-lg font-black text-white mb-2 tracking-tight">
-            verification required.
-          </Text>
-          <Text className="text-xs text-white/60 mb-6 leading-relaxed">
-            you have used your 3 free queries. please enter a valid email to get an access code and unlock 10 more queries.
-          </Text>
+        <div className="flex flex-col gap-lg">
+          <div className="flex flex-col gap-sm">
+            <Text as="h3" variant="headline-md" tone="light">
+              Verify your email
+            </Text>
+            <Text as="p" variant="body-md" tone="light-muted">
+              You have used your {CHAT_CONFIG.limits.freeQueriesPerIp} free
+              questions. Enter your email to receive a 6-digit code and unlock{" "}
+              {CHAT_CONFIG.limits.authQueriesPerEmail} more.
+            </Text>
+          </div>
 
           {error && (
-            <div className="p-3 bg-red-500/10 border border-red-500/20 text-red-500 rounded-xl text-[10px] font-bold uppercase tracking-wider mb-4">
-              {error}
+            <div
+              role="alert"
+              className="border border-[#8B2626]/40 bg-light-surface-container-low px-md py-sm"
+            >
+              <Text as="p" variant="body-sm" className="text-[#8B2626]">
+                {error}
+              </Text>
             </div>
           )}
 
           {!otpSent ? (
-            <form onSubmit={handleSendOtp} className="flex flex-col gap-4">
-              <input
+            <form onSubmit={handleSendOtp} className="flex flex-col gap-md">
+              <Input
+                id="chat-otp-email"
                 type="email"
+                label="Email address"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="enter your email..."
-                className="bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-base sm:text-xs text-white placeholder-white/20 focus:border-[#A78BFA] outline-none transition-all"
+                placeholder="you@example.com"
               />
-              
-              {/* Cloudflare Turnstile Container */}
-              <div ref={turnstileContainerRef} className="my-1 flex justify-center scale-90 origin-center" />
 
-              <button
+              <div
+                ref={turnstileContainerRef}
+                className="min-h-[65px] flex items-center"
+              />
+
+              <Button
                 type="submit"
+                variant="solid"
+                tone="light"
                 disabled={loading || (hasTurnstileKey && !turnstileToken)}
-                className="w-full py-3 rounded-xl bg-white text-black text-xs font-black uppercase tracking-widest hover:scale-102 active:scale-98 transition-all disabled:opacity-50 cursor-pointer"
+                className="w-full"
               >
-                get verify code.
-              </button>
-              <button
+                Send code
+              </Button>
+
+              <Button
                 type="button"
+                variant="tertiary"
+                tone="light"
+                size="sm"
                 onClick={() => setNeedsVerification(false)}
-                className="w-full text-center text-[10px] uppercase tracking-widest font-bold text-white/30 hover:text-white transition-colors py-1 cursor-pointer"
+                className="self-center"
               >
-                cancel
-              </button>
+                Cancel
+              </Button>
             </form>
           ) : (
-            <form onSubmit={handleVerifyOtp} className="flex flex-col gap-4">
-              <Text className="text-[10px] text-white/40 uppercase tracking-widest font-bold">
-                sent to {email}
-              </Text>
-              <input
+            <form onSubmit={handleVerifyOtp} className="flex flex-col gap-md">
+              <Input
+                id="chat-otp-code"
                 type="text"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                label={`Verification code sent to ${email}`}
                 required
                 value={otpCode}
                 onChange={(e) => setOtpCode(e.target.value)}
-                placeholder="enter 6-digit code..."
-                className="bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-xs text-white placeholder-white/20 focus:border-[#A78BFA] outline-none transition-all text-center tracking-widest font-mono text-lg"
+                placeholder="Enter 6-digit code"
+                className="tabular-nums tracking-widest"
               />
-              <button
+
+              <Button
                 type="submit"
+                variant="solid"
+                tone="light"
                 disabled={loading}
-                className="w-full py-3 rounded-xl bg-[#A78BFA] text-black text-xs font-black uppercase tracking-widest hover:scale-102 active:scale-98 transition-all disabled:opacity-50 cursor-pointer"
+                className="w-full"
               >
-                verify & unlock.
-              </button>
-              <div className="flex justify-between items-center px-1">
-                <button
+                Verify
+              </Button>
+
+              <div className="flex items-center justify-between pt-xs">
+                <Button
                   type="button"
+                  variant="tertiary"
+                  tone="light"
+                  size="sm"
                   onClick={() => setOtpSent(false)}
-                  className="text-[10px] uppercase tracking-widest font-bold text-white/30 hover:text-white transition-colors cursor-pointer"
                 >
-                  ← back
-                </button>
-                <button
+                  ← Back
+                </Button>
+                <Button
                   type="button"
+                  variant="link-muted"
+                  tone="light"
+                  size="sm"
                   onClick={handleSendOtp}
-                  className="text-[10px] uppercase tracking-widest font-bold text-[#A78BFA]/60 hover:text-[#A78BFA] transition-colors cursor-pointer"
+                  className="text-body-sm"
                 >
-                  resend code.
-                </button>
+                  Resend code
+                </Button>
               </div>
             </form>
           )}
-        </>
+        </div>
       )}
     </div>
   );

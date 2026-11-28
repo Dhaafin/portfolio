@@ -2,8 +2,10 @@
 
 import { useState, useTransition, useRef } from "react";
 import Text from "@/components/atoms/Text";
-import { uploadCV } from "@/app/admin/(dashboard)/settings/actions";
+import Button from "@/components/atoms/Button";
 import Spinner from "@/components/atoms/Spinner";
+import AdminNotice from "@/components/organism/admin/shared/AdminNotice";
+import { uploadCV } from "@/app/admin/(dashboard)/settings/actions";
 
 export default function CVUploader() {
   const [status, setStatus] = useState("idle"); // idle | uploading | success | error
@@ -12,8 +14,8 @@ export default function CVUploader() {
   const [isPending, startTransition] = useTransition();
   const inputRef = useRef(null);
 
-  function handleFile(e) {
-    const file = e.target.files?.[0];
+  function handleFile(event) {
+    const file = event.target.files?.[0];
     if (!file) return;
 
     const formData = new FormData();
@@ -33,7 +35,6 @@ export default function CVUploader() {
         setStatus("success");
       }
 
-      // reset so same file can be re-uploaded
       if (inputRef.current) inputRef.current.value = "";
     });
   }
@@ -41,18 +42,32 @@ export default function CVUploader() {
   const isUploading = isPending || status === "uploading";
 
   return (
-    <div className="flex flex-col gap-6">
-      <div>
-        <Text className="text-[10px] uppercase tracking-widest text-white/40 font-bold mb-1">
-          Curriculum Vitae
+    <div className="flex flex-col gap-md">
+      <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-xs">
+        <Text as="p" variant="body-sm" tone="light-muted">
+          PDF only · replaces the previous version immediately · max 10 MB
         </Text>
-        <Text className="text-xs text-white/25 tracking-wide">
-          PDF only · always replaces the previous version · visitors download instantly
-        </Text>
+
+        <Button
+          href="/cv"
+          external
+          variant="link-muted"
+          tone="light"
+          className="font-label text-body-sm shrink-0"
+        >
+          Current /cv ↗
+        </Button>
       </div>
 
-      {/* Drop zone */}
-      <label className="relative flex flex-col items-center justify-center gap-4 p-12 border border-dashed border-white/10 rounded-2xl cursor-pointer hover:border-white/20 hover:bg-white/2 transition-all duration-300 group">
+      <label
+        className={[
+          "relative flex flex-col items-center justify-center gap-xs px-lg py-section border border-dashed bg-light-surface-container-low rounded-none cursor-pointer transition-colors duration-150 ease-link-hover group text-center",
+          status === "error"
+            ? "border-[#8B2626]"
+            : "border-light-outline-variant hover:border-light-outline",
+          isUploading ? "pointer-events-none opacity-80" : "",
+        ].join(" ")}
+      >
         <input
           ref={inputRef}
           type="file"
@@ -62,83 +77,57 @@ export default function CVUploader() {
           disabled={isUploading}
         />
 
-        {status === "idle" && (
+        {isUploading ? (
+          <div className="flex items-center gap-sm">
+            <Spinner size="sm" tone="light" />
+            <Text as="span" variant="body-sm" tone="light">
+              Uploading PDF...
+            </Text>
+          </div>
+        ) : (
           <>
-            <div className="w-12 h-12 rounded-full bg-white/5 border border-white/10 flex items-center justify-center group-hover:border-white/20 transition-all">
-              <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="rgba(255,255,255,0.4)" strokeWidth="1.5">
-                <path d="M10 13V3M10 3L7 6M10 3L13 6" strokeLinecap="round" strokeLinejoin="round" />
-                <path d="M3 14v1a2 2 0 002 2h10a2 2 0 002-2v-1" strokeLinecap="round" />
-              </svg>
-            </div>
-            <div className="text-center">
-              <Text className="text-sm font-bold text-white/50 group-hover:text-white/70 transition-colors">
-                click to upload cv
-              </Text>
-              <Text className="text-[10px] text-white/20 uppercase tracking-widest mt-1">
-                .pdf · max 10mb
-              </Text>
-            </div>
+            <Text
+              as="span"
+              variant="label"
+              tone="light"
+              className="group-hover:underline decoration-light-outline underline-offset-4"
+            >
+              {status === "success"
+                ? "Upload another PDF to replace"
+                : "+ Choose PDF file to upload"}
+            </Text>
+            <Text as="span" variant="body-sm" tone="light-muted">
+              Click to select a .pdf document from your computer
+            </Text>
           </>
-        )}
-
-        {isUploading && (
-          <div className="flex flex-col items-center gap-3">
-            <Spinner size="sm" color="primary" />
-            <Text className="text-[10px] uppercase tracking-widest text-white/30">Uploading…</Text>
-          </div>
-        )}
-
-        {status === "success" && !isUploading && (
-          <div className="flex flex-col items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-green-500/10 border border-green-500/20 flex items-center justify-center">
-              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#34D399" strokeWidth="2">
-                <path d="M3 8l3.5 3.5L13 5" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </div>
-            <Text className="text-xs font-bold text-green-500/80 uppercase tracking-widest">
-              Uploaded successfully
-            </Text>
-            <Text className="text-[10px] text-white/20 tracking-wider">
-              click to replace
-            </Text>
-          </div>
-        )}
-
-        {status === "error" && !isUploading && (
-          <div className="flex flex-col items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-red-500/10 border border-red-500/20 flex items-center justify-center">
-              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#F87171" strokeWidth="2">
-                <path d="M4 4l8 8M12 4l-8 8" strokeLinecap="round" />
-              </svg>
-            </div>
-            <Text className="text-xs font-bold text-red-500/80 uppercase tracking-widest">
-              Upload failed
-            </Text>
-            {errorMsg && (
-              <Text className="text-[10px] text-red-400/60 tracking-wide text-center max-w-60">
-                {errorMsg}
-              </Text>
-            )}
-            <Text className="text-[10px] text-white/20 tracking-wider">
-              click to try again
-            </Text>
-          </div>
         )}
       </label>
 
-      {/* Live link after success */}
-      {uploadedUrl && status === "success" && !isUploading && (
-        <div className="flex items-center justify-between p-4 bg-white/2 border border-white/5 rounded-2xl">
-          <Text className="text-[10px] uppercase tracking-widest text-white/30">Live at</Text>
-          <a
-            href={uploadedUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-[10px] font-bold uppercase tracking-widest text-accent/70 hover:text-accent transition-colors"
-          >
-            Open PDF ↗
-          </a>
-        </div>
+      {status === "error" && !isUploading && (
+        <AdminNotice tone="error">
+          {errorMsg || "Upload failed. Please try again."}
+        </AdminNotice>
+      )}
+
+      {status === "success" && !isUploading && (
+        <AdminNotice
+          tone="neutral"
+          action={
+            uploadedUrl ? (
+              <Button
+                href={uploadedUrl}
+                external
+                variant="link"
+                tone="light"
+                className="font-label text-body-sm"
+              >
+                Open PDF ↗
+              </Button>
+            ) : null
+          }
+        >
+          Curriculum vitae uploaded and published.
+        </AdminNotice>
       )}
     </div>
   );

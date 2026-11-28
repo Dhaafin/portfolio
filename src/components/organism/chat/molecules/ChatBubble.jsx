@@ -1,101 +1,117 @@
 "use client";
 
-import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
+import Text from "@/components/atoms/Text";
 
-const parseMarkdown = (text) => {
-  if (!text) return "";
-  const lines = text.split("\n");
-
-  return lines.map((line, idx) => {
-    const isListItem = line.trim().startsWith("- ") || line.trim().startsWith("* ") || /^\d+\.\s/.test(line.trim());
-    let cleanLine = line;
-    if (line.trim().startsWith("- ") || line.trim().startsWith("* ")) {
-      cleanLine = line.trim().substring(2);
-    } else if (/^\d+\.\s/.test(line.trim())) {
-      cleanLine = line.trim().replace(/^\d+\.\s/, "");
-    }
-
-    const parts = cleanLine.split(/(\*\*.*?\*\*|`.*?`)/g);
-    const parsedElements = parts.map((part, pIdx) => {
-      if (part.startsWith("**") && part.endsWith("**")) {
-        return <strong key={pIdx} className="font-extrabold">{part.slice(2, -2)}</strong>;
-      }
-      if (part.startsWith("`") && part.endsWith("`")) {
-        return <code key={pIdx} className="px-1.5 py-0.5 rounded bg-black/30 border border-white/5 font-mono text-[10px] text-[#A78BFA]">{part.slice(1, -1)}</code>;
-      }
-      return part;
-    });
-
-    if (isListItem) {
+function parseInline(text) {
+  const parts = text.split(/(\*\*.*?\*\*|`.*?`)/g);
+  return parts.map((part, idx) => {
+    if (part.startsWith("**") && part.endsWith("**")) {
       return (
-        <li key={idx} className="ml-4 list-disc mb-1 list-inside text-left">
-          {parsedElements}
-        </li>
+        <strong key={idx} className="font-medium text-light-on-surface">
+          {part.slice(2, -2)}
+        </strong>
       );
     }
-
-    return (
-      <p key={idx} className={`${idx > 0 ? "mt-2" : ""} text-left`}>
-        {parsedElements}
-      </p>
-    );
+    if (part.startsWith("`") && part.endsWith("`")) {
+      return (
+        <code
+          key={idx}
+          className="px-xs py-0.5 bg-light-surface-container-low border border-light-outline-variant font-mono text-[13px] text-light-on-surface"
+        >
+          {part.slice(1, -1)}
+        </code>
+      );
+    }
+    return part;
   });
-};
+}
 
-function TypewriterMessage({ content, shouldAnimate }) {
-  const [displayedText, setDisplayedText] = useState(shouldAnimate ? "" : content);
+function parseMarkdown(text) {
+  if (!text) return null;
 
-  useEffect(() => {
-    if (!shouldAnimate) {
-      setDisplayedText(content);
+  const lines = text.split("\n");
+  const blocks = [];
+  let listItems = [];
+
+  const flushList = (keyPrefix) => {
+    if (listItems.length === 0) return;
+    blocks.push(
+      <ul
+        key={`list-${keyPrefix}`}
+        className="mt-sm space-y-xs pl-lg list-disc marker:text-light-muted"
+      >
+        {listItems.map((item, idx) => (
+          <li key={idx} className="text-left">
+            {parseInline(item)}
+          </li>
+        ))}
+      </ul>
+    );
+    listItems = [];
+  };
+
+  lines.forEach((rawLine, idx) => {
+    const trimmed = rawLine.trim();
+    if (!trimmed) {
+      flushList(idx);
       return;
     }
 
-    setDisplayedText("");
-    let i = 0;
-    const interval = setInterval(() => {
-      i += 3;
-      setDisplayedText(content.substring(0, i));
-      if (i >= content.length) {
-        clearInterval(interval);
-      }
-    }, 12);
+    const isBullet =
+      trimmed.startsWith("- ") ||
+      trimmed.startsWith("* ") ||
+      /^\d+\.\s/.test(trimmed);
 
-    return () => clearInterval(interval);
-  }, [content, shouldAnimate]);
+    if (isBullet) {
+      const cleaned =
+        trimmed.startsWith("- ") || trimmed.startsWith("* ")
+          ? trimmed.slice(2)
+          : trimmed.replace(/^\d+\.\s/, "");
+      listItems.push(cleaned);
+      return;
+    }
 
-  return <>{parseMarkdown(displayedText)}</>;
+    flushList(idx);
+    blocks.push(
+      <p key={`p-${idx}`} className={blocks.length > 0 ? "mt-sm" : ""}>
+        {parseInline(trimmed)}
+      </p>
+    );
+  });
+
+  flushList("end");
+  return blocks;
 }
 
-export default function ChatBubble({ msg, shouldAnimate }) {
+export default function ChatBubble({ msg }) {
   const isUser = msg.role === "user";
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 16, scale: 0.96 }}
-      animate={{ opacity: 1, y: 0, scale: 1 }}
-      transition={{ type: "spring", stiffness: 300, damping: 24, mass: 0.9 }}
-      className={`flex flex-col max-w-[85%] gap-1 ${
-        isUser ? "self-end items-end" : "self-start items-start"
-      }`}
+    <motion.article
+      initial={{ opacity: 0, y: 4 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.2, ease: [0.2, 0, 0, 1] }}
+      className="py-md first:pt-0 last:pb-0 flex flex-col gap-xs"
     >
-      <div
-        className={`px-4 py-3 rounded-2xl text-[12px] leading-relaxed shadow-lg ${
-          isUser
-            ? "bg-gradient-to-tr from-[#A78BFA]/95 to-[#C084FC]/95 text-black font-semibold rounded-tr-none shadow-[0_4px_24px_rgba(167,139,250,0.2)]"
-            : "bg-white/[0.03] backdrop-blur-md border border-white/5 text-white/90 rounded-tl-none shadow-[0_8px_32px_rgba(0,0,0,0.2)]"
-        }`}
+      <Text
+        as="p"
+        variant="body-sm"
+        tone="light-muted"
+        className={isUser ? "" : "font-display italic"}
       >
-        {!isUser ? (
-          <TypewriterMessage content={msg.content} shouldAnimate={shouldAnimate} />
-        ) : (
-          parseMarkdown(msg.content)
-        )}
+        {isUser ? "You" : "Reply"}
+      </Text>
+
+      <div
+        className={
+          isUser
+            ? "border-l-2 border-light-on-surface bg-light-surface-container-low px-md py-sm font-body text-body-md text-light-on-surface text-pretty"
+            : "font-body text-body-md text-light-on-surface text-pretty"
+        }
+      >
+        {parseMarkdown(msg.content)}
       </div>
-      <span className="text-[8px] tracking-widest text-white/20 uppercase font-black px-1 mt-0.5">
-        {isUser ? "you" : "blob"}
-      </span>
-    </motion.div>
+    </motion.article>
   );
 }

@@ -1,6 +1,14 @@
 "use client";
 
-export default function ChatInput({ loading, needsVerification, input, setInput, onSubmit }) {
+import Button from "@/components/atoms/Button";
+
+export default function ChatInput({
+  loading,
+  needsVerification,
+  input,
+  setInput,
+  onSubmit,
+}) {
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!input.trim() || loading || needsVerification) return;
@@ -8,28 +16,29 @@ export default function ChatInput({ loading, needsVerification, input, setInput,
   };
 
   return (
-    <div className="p-4 shrink-0 bg-gradient-to-t from-black/80 to-transparent">
-      <form
-        onSubmit={handleSubmit}
-        className="flex gap-2 items-center bg-white/[0.03] backdrop-blur-md border border-white/10 rounded-2xl pl-5 pr-2 py-1.5 focus-within:border-[#A78BFA] focus-within:shadow-[0_0_24px_rgba(167,139,250,0.15)] transition-all duration-300"
-      >
+    <div className="px-lg py-md border-t border-light-outline-variant bg-light-surface shrink-0">
+      <form onSubmit={handleSubmit} className="flex items-stretch gap-sm">
         <input
           type="text"
           disabled={loading || needsVerification}
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder={needsVerification ? "verification required..." : "type a message..."}
-          className="flex-1 bg-transparent border-none text-base sm:text-xs text-white placeholder-white/20 outline-none disabled:opacity-50 h-9"
+          placeholder={
+            needsVerification ? "Verification required…" : "Ask a question…"
+          }
+          aria-label="Ask a question"
+          className="flex-1 min-w-0 h-10 bg-light-surface border border-light-outline-variant focus:border-light-on-surface rounded-none px-md font-body text-body-md text-light-on-surface placeholder:text-light-muted/70 outline-none transition-colors duration-150 ease-link-hover disabled:opacity-50"
         />
-        <button
+        <Button
           type="submit"
+          variant="solid"
+          tone="light"
+          size="sm"
           disabled={loading || !input.trim() || needsVerification}
-          className="w-9 h-9 rounded-xl bg-white hover:bg-[#A78BFA] text-black hover:scale-105 active:scale-95 transition-all flex items-center justify-center disabled:opacity-30 disabled:scale-100 disabled:bg-white shrink-0 cursor-pointer"
+          className="h-10 shrink-0"
         >
-          <svg className="w-3.5 h-3.5 transform rotate-90" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-            <path strokeLinecap="round" strokeLinejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
-          </svg>
-        </button>
+          Send
+        </Button>
       </form>
     </div>
   );

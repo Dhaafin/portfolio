@@ -1,9 +1,12 @@
-import { db } from "@/lib/db/index.js";
-import Text from "@/components/atoms/Text";
-import ExperienceForm from "../../components/ExperienceForm";
 import { notFound } from "next/navigation";
+import { db } from "@/lib/db/index.js";
+import AdminPageHeader from "@/components/organism/admin/shared/AdminPageHeader";
+import ExperienceForm from "../../components/ExperienceForm";
 
-export const metadata = { title: "Edit Experience | Admin" };
+export const metadata = {
+  title: "Edit experience — Dhaafin",
+  description: "Update an existing career timeline entry.",
+};
 
 export default async function EditExperiencePage({ params }) {
   const { id } = await params;
@@ -17,18 +20,15 @@ export default async function EditExperiencePage({ params }) {
   }
 
   return (
-    <div className="flex flex-col gap-12">
-      <header>
-        <Text className="text-xs tracking-[0.3em] uppercase font-bold text-white/40 mb-2">
-          Modification Terminal
-        </Text>
-        <Text as="h1" className="text-5xl font-black lowercase tracking-tighter">
-          edit era<span className="text-accent">.</span>
-        </Text>
-        <Text className="text-sm text-muted/60 mt-2">
-          Refining history for {experience.company}
-        </Text>
-      </header>
+    <div className="flex flex-col gap-section">
+      <AdminPageHeader
+        backHref="/admin/experience"
+        backLabel="Back to experience"
+        title="Edit experience"
+        description={[experience.company, experience.role]
+          .filter(Boolean)
+          .join(" · ")}
+      />
 
       <ExperienceForm initialData={experience} />
     </div>

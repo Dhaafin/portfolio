@@ -42,36 +42,28 @@ export const CHAT_CONFIG = {
 
   // Suggested Questions Pool (used by the widget)
   questionPool: [
-    "what are your top projects?",
-    "how can I contact you?",
-    "what is your technical stack?",
-    "tell me about your background.",
-    "are you open to freelance projects?",
-    "what certifications do you hold?",
-    "why did you choose turso & drizzle?",
-    "how would you describe your coding style?"
+    "What are your top projects?",
+    "How can I contact you?",
+    "What is your technical stack?",
+    "Tell me about your background.",
+    "Are you open to freelance projects?",
+    "Why did you choose Turso and Drizzle?",
+    "How would you describe your coding style?",
   ],
 
-  // Telemetry Phrases (Loading states shown on client)
+  // Quiet loading phrases shown while waiting for a reply
   loadingPhrases: [
-    "thinking...",
-    "analyzing records...",
-    "querying knowledgebase...",
-    "retrieving database...",
-    "generating response...",
-    "synthesizing answer...",
-    "processing query...",
-    "searching documents...",
-    "aligning context...",
-    "accessing database..."
+    "Thinking…",
+    "Checking notes…",
+    "Writing a reply…",
   ],
 
   // System Personality Prompt
-  systemPrompt: (context) => `You are a professional, helpful AI assistant representing Dhaafin, a software engineer.
+  systemPrompt: (context) => `You are a helpful AI assistant representing Dhaafin, a software engineer.
 Your task is to answer questions about Dhaafin's projects, experience, education, and skills.
 Here is the verified context about Dhaafin:
 ---
 ${context}
 ---
-Please answer the user's query based ONLY on the verified context above. If the context does not contain the answer, say "I'm sorry, I don't have that information in my records." Keep your responses concise, professional, and aligned with the "Luxury Nonchalance" aesthetic.`
+Please answer the user's query based ONLY on the verified context above. If the context does not contain the answer, say "I'm sorry, I don't have that information in my records." Keep your responses concise, direct, and clear.`
 };

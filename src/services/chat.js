@@ -1,7 +1,6 @@
 import { and, count, eq, isNull, sql } from "drizzle-orm";
 import { db } from "@/lib/db/index.js";
 import {
-  certifications,
   chatLogs,
   chatMessages,
   chatUsers,
@@ -100,13 +99,11 @@ export async function checkChatQuota({ isAuthenticated, email, clientIp }) {
 }
 
 export async function buildPortfolioContext() {
-  const [allDocs, allProjects, allExperiences, allCertifications] =
-    await Promise.all([
-      db.select().from(documents),
-      db.select().from(projects),
-      db.select().from(experiences),
-      db.select().from(certifications),
-    ]);
+  const [allDocs, allProjects, allExperiences] = await Promise.all([
+    db.select().from(documents),
+    db.select().from(projects),
+    db.select().from(experiences),
+  ]);
 
   const docsContext = allDocs
     .map(
@@ -131,13 +128,6 @@ export async function buildPortfolioContext() {
     )
     .join("\n\n");
 
-  const certificationsContext = allCertifications
-    .map(
-      (cert) =>
-        `[Certification] ${cert.title} issued by ${cert.issuer} (${cert.issue_date || ""}). Skills: ${formatList(cert.skills, ", ", "none")}`
-    )
-    .join("\n\n");
-
   return [
     "=== Documents & Bio ===",
     docsContext || "No custom documents.",
@@ -145,8 +135,6 @@ export async function buildPortfolioContext() {
     projectsContext || "No projects listed.",
     "=== Work Experience ===",
     experiencesContext || "No experience listed.",
-    "=== Certifications ===",
-    certificationsContext || "No certifications listed.",
   ].join("\n\n");
 }
 
