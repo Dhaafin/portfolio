@@ -2,34 +2,31 @@ import HeroSection from "./hero/HeroSection";
 import EditorialReadingBand from "./editorial/EditorialReadingBand";
 import AboutEditorialSection from "./about/AboutEditorialSection";
 import EducationEditorialSection from "./education/EducationEditorialSection";
-import AboutSection from "./molecules/AboutSection";
-import { getLandingProjects } from "@/services/projects";
-import { getLandingExperiences } from "@/services/experiences";
-import { getLandingCertifications } from "@/services/certifications";
+import ExperienceEditorialSection from "./experience/ExperienceEditorialSection";
+import ProjectsEditorialSection from "./projects/ProjectsEditorialSection";
+import { getAllProjects } from "@/services/projects";
+import { getAllExperiences } from "@/services/experiences";
 
 const LandingPageOrganism = async () => {
-  const [projects, experiences, certifications] = await Promise.all([
-    getLandingProjects(),
-    getLandingExperiences(),
-    getLandingCertifications(),
+  const [allProjects, allExperiences] = await Promise.all([
+    getAllProjects(),
+    getAllExperiences(),
   ]);
 
+  const publishedProjects = (allProjects || []).filter(
+    (project) => project.is_published !== false
+  );
+
   return (
-    <div className="bg-background">
+    <div className="bg-light-surface">
       <HeroSection />
 
       <EditorialReadingBand>
         <AboutEditorialSection />
         <EducationEditorialSection />
+        <ExperienceEditorialSection experiences={allExperiences || []} />
+        <ProjectsEditorialSection projects={publishedProjects} />
       </EditorialReadingBand>
-
-      <section id="identity">
-        <AboutSection
-          projects={projects || []}
-          experiences={experiences || []}
-          certifications={certifications || []}
-        />
-      </section>
     </div>
   );
 };
