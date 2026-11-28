@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import Input from "@/components/atoms/Input";
@@ -11,9 +11,11 @@ import Button from "@/components/atoms/Button";
 import Spinner from "@/components/atoms/Spinner";
 import AdminSection from "@/components/organism/admin/shared/AdminSection";
 import AdminNotice from "@/components/organism/admin/shared/AdminNotice";
+import MarkdownEditor from "@/components/organism/write/MarkdownEditor";
 import {
   createProject,
   updateProject,
+  uploadImageAction,
 } from "@/app/admin/(dashboard)/projects/actions";
 import ImageUploader from "./ImageUploader";
 
@@ -68,6 +70,7 @@ export default function ProjectForm({ initialData, id }) {
 
   const {
     register,
+    control,
     handleSubmit,
     setValue,
     formState: { errors },
@@ -110,6 +113,8 @@ export default function ProjectForm({ initialData, id }) {
           is_featured: false,
         },
   });
+
+  const detailsValue = useWatch({ control, name: "details" });
 
   const onSubmit = async (data) => {
     setIsPending(true);
@@ -202,15 +207,29 @@ export default function ProjectForm({ initialData, id }) {
           {...register("description")}
         />
 
-        <Textarea
+        <MarkdownEditor
           id="details"
-          label="Detailed story and insights"
-          hint="Markdown supported — engineering context, trade-offs, and outcomes."
-          rows={7}
-          placeholder="Long-form engineering details, challenges, solutions..."
+          label="Write"
+          hint="Live preview saved as clean Markdown — engineering context, trade-offs, and outcomes."
+          placeholder="Write the story, architecture notes, and outcomes…"
+          value={detailsValue || ""}
+          onChange={(next) =>
+            setValue("details", next, { shouldDirty: true })
+          }
+          onUploadImage={uploadImageAction}
           error={errors.details?.message}
-          className="resize-y"
-          {...register("details")}
+          headerAction={
+            id ? (
+              <Button
+                href={`/admin/projects/write/${id}`}
+                variant="link-muted"
+                tone="light"
+                className="font-label text-body-sm"
+              >
+                Open Write studio →
+              </Button>
+            ) : null
+          }
         />
       </AdminSection>
 

@@ -16,6 +16,12 @@ export async function getAllProjects() {
   });
 }
 
+export async function getProjectById(id) {
+  return db.query.projects.findFirst({
+    where: (table, { eq: eqOp }) => eqOp(table.id, id),
+  });
+}
+
 export async function createProjectRecord(data) {
   const id = crypto.randomUUID();
   await db.insert(projects).values({ id, ...data });
@@ -24,6 +30,10 @@ export async function createProjectRecord(data) {
 
 export async function updateProjectRecord(id, data) {
   await db.update(projects).set(data).where(eq(projects.id, id));
+}
+
+export async function updateProjectDetails(id, details) {
+  await db.update(projects).set({ details }).where(eq(projects.id, id));
 }
 
 export async function deleteProjectRecord(id) {
