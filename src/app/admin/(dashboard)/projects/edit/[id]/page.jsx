@@ -1,10 +1,12 @@
-import ProjectForm from "@/components/organism/admin/ProjectForm";
-import Text from "@/components/atoms/Text";
-import Link from "next/link";
-import { db } from "@/lib/db/index.js";
 import { notFound } from "next/navigation";
+import { db } from "@/lib/db/index.js";
+import ProjectForm from "@/components/organism/admin/ProjectForm";
+import AdminPageHeader from "@/components/organism/admin/shared/AdminPageHeader";
 
-export const metadata = { title: "Edit Project | Admin" };
+export const metadata = {
+  title: "Edit project — Dhaafin",
+  description: "Update an existing portfolio project.",
+};
 
 export default async function EditProjectPage({ params }) {
   const { id } = await params;
@@ -18,21 +20,13 @@ export default async function EditProjectPage({ params }) {
   }
 
   return (
-    <div className="flex flex-col gap-12">
-      <header>
-        <Link 
-          href="/admin/projects" 
-          className="inline-block mb-6 text-[10px] font-bold uppercase tracking-[0.2em] text-white/40 hover:text-white transition-colors"
-        >
-          ← back to projects.
-        </Link>
-        <Text className="text-xs tracking-[0.3em] uppercase font-bold text-white/40 mb-2">
-          Refinement Vault
-        </Text>
-        <Text as="h1" className="text-5xl font-black lowercase tracking-tighter">
-          edit project<span className="text-primary">.</span>
-        </Text>
-      </header>
+    <div className="flex flex-col gap-section">
+      <AdminPageHeader
+        backHref="/admin/projects"
+        backLabel="Back to projects"
+        title="Edit project"
+        description={project.title}
+      />
 
       <ProjectForm initialData={project} id={id} />
     </div>
