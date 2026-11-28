@@ -47,7 +47,6 @@ export const CHAT_CONFIG = {
     "what is your technical stack?",
     "tell me about your background.",
     "are you open to freelance projects?",
-    "what certifications do you hold?",
     "why did you choose turso & drizzle?",
     "how would you describe your coding style?"
   ],
