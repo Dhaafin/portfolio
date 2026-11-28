@@ -5,7 +5,7 @@ function isItemActive(item, pathname) {
   return pathname === item.matchPrefix || pathname.startsWith(`${item.matchPrefix}/`);
 }
 
-export default function DesktopNav({ items, pathname }) {
+export default function DesktopNav({ items, pathname, tone = "dark" }) {
   return (
     <nav
       aria-label="Primary navigation"
@@ -18,7 +18,7 @@ export default function DesktopNav({ items, pathname }) {
           external={item.external}
           download={item.download}
           variant="primary"
-          tone="dark"
+          tone={tone}
           active={isItemActive(item, pathname)}
         >
           {item.label}

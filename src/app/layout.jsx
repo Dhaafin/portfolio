@@ -40,7 +40,7 @@ export default function RootLayout({ children }) {
       <body className="font-sans antialiased bg-mesh min-h-screen selection:bg-dark-outline/40 flex flex-col">
         <SmoothScrollProvider>
           <SiteHeader />
-          <main className="grow">{children}</main>
+          <main className="grow flex flex-col">{children}</main>
           <SiteFooter />
           <ChatbotWidget />
         </SmoothScrollProvider>

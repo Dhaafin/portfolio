@@ -7,7 +7,10 @@ import { SITE_BRAND } from "@/config/navigation.config";
 export default function SiteFooter() {
   const pathname = usePathname();
 
-  if (pathname?.startsWith("/admin")) return null;
+  const isAdminDashboard =
+    pathname?.startsWith("/admin") && pathname !== "/admin/login";
+
+  if (isAdminDashboard) return null;
 
   const year = new Date().getFullYear();
 
