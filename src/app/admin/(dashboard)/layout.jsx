@@ -11,12 +11,9 @@ export default async function AdminLayout({ children }) {
     return redirect("/admin/login");
   }
 
-  // Mimic user object format for compatibility with sidebar
-  const user = { email: process.env.ADMIN_USERNAME || "admin" };
-
   return (
     <div className="h-screen w-full overflow-hidden bg-[#07090E] text-foreground flex flex-col md:flex-row">
-      <AdminSidebar user={user} logoutAction={logout} />
+      <AdminSidebar logoutAction={logout} />
 
       {/* Main Content Area (Independent Scroll - Sidebar never scrolls) */}
       <main data-lenis-prevent className="flex-1 h-screen overflow-y-auto p-6 sm:p-10 md:p-12">

@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-export default function AdminSidebar({ user, logoutAction }) {
+export default function AdminSidebar({ logoutAction }) {
   const [isOpen, setIsOpen] = useState(false);
   const pathname = usePathname();
 
@@ -96,16 +96,15 @@ export default function AdminSidebar({ user, logoutAction }) {
           />
         </nav>
 
-        {/* User Profile & Sign Out Footer */}
-        <div className="mt-auto pt-6 border-t border-white/10 flex flex-col gap-4">
-          <div className="flex flex-col min-w-0">
-            <span className="text-[10px] uppercase tracking-wider text-muted/50 font-normal">
-              Signed in as
-            </span>
-            <span className="text-xs text-white/80 font-normal truncate mt-0.5">
-              {user?.email || "Admin"}
-            </span>
-          </div>
+        {/* Footer Actions */}
+        <div className="mt-auto pt-6 border-t border-white/10 flex flex-col gap-2.5">
+          <Link
+            href="/"
+            onClick={() => setIsOpen(false)}
+            className="w-full py-2.5 rounded-lg bg-white text-black hover:bg-neutral-200 text-xs font-medium text-center transition-colors"
+          >
+            Back to homepage
+          </Link>
 
           <form action={logoutAction}>
             <button
