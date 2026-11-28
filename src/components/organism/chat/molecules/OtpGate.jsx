@@ -18,9 +18,6 @@ export default function OtpGate({
   handleVerifyOtp,
   setNeedsVerification,
   setOtpSent,
-  turnstileContainerRef,
-  turnstileToken,
-  hasTurnstileKey,
 }) {
   return (
     <div className="absolute inset-0 bg-light-surface px-lg py-xl flex flex-col justify-center z-10 overflow-y-auto">
@@ -72,16 +69,11 @@ export default function OtpGate({
                 placeholder="you@example.com"
               />
 
-              <div
-                ref={turnstileContainerRef}
-                className="min-h-[65px] flex items-center"
-              />
-
               <Button
                 type="submit"
                 variant="solid"
                 tone="light"
-                disabled={loading || (hasTurnstileKey && !turnstileToken)}
+                disabled={loading}
                 className="w-full"
               >
                 Send code
