@@ -2,7 +2,22 @@ export const CHAT_CONFIG = {
   // Owner email (unlimited chat quota & API alert recipient)
   ownerEmail: "dhaafinm@gmail.com",
 
-  // Model Settings
+  // Model & Provider Settings
+  providers: {
+    naraya: {
+      id: "naraya",
+      label: "Naraya",
+      baseUrl: "https://router.bynara.id/v1",
+      defaultModel: "agnes-2.0-flash",
+    },
+    clouvia: {
+      id: "clouvia",
+      label: "Clouvia",
+      baseUrl: "https://router.clouvia.id/v1",
+      defaultModel: "free-model",
+    },
+  },
+
   provider: {
     baseUrl: "https://router.bynara.id/v1",
     model: "agnes-2.0-flash",
@@ -11,7 +26,8 @@ export const CHAT_CONFIG = {
 
   // Preset Models (shared between admin UI and server)
   presetModels: [
-    { id: "agnes-2.0-flash", label: "Agnes 2.0 Flash (Default / Fast)" },
+    { id: "agnes-2.0-flash", label: "Agnes 2.0 Flash (Naraya Default)" },
+    { id: "free-model", label: "Free Model (Clouvia Default)" },
     { id: "gpt-4o-mini", label: "GPT-4o Mini (OpenAI)" },
     { id: "gemini-1.5-flash", label: "Gemini 1.5 Flash (Google)" },
     { id: "claude-3-5-haiku", label: "Claude 3.5 Haiku (Anthropic)" },

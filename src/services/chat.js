@@ -174,31 +174,52 @@ async function triggerApiFailsafe(apiErr) {
   ]);
 }
 
+function resolveProviderRuntime(providerId) {
+  const key = providerId === "clouvia" ? "clouvia" : "naraya";
+  const base = CHAT_CONFIG.providers[key];
+  const envBaseUrl =
+    key === "clouvia"
+      ? process.env.CLOUVIA_BASE_URL
+      : process.env.NARAYA_BASE_URL;
+  const apiKey =
+    key === "clouvia" ? process.env.CLOUVIA_API_KEY : process.env.AI_API_KEY;
+
+  return {
+    id: base.id,
+    label: base.label,
+    defaultModel: base.defaultModel,
+    baseUrl: (envBaseUrl?.trim() || base.baseUrl).replace(/\/+$/, ""),
+    apiKey,
+  };
+}
+
 export async function requestAICompletion({ message, context, aiSettings }) {
   const systemPrompt = aiSettings.system_prompt
     ? `${aiSettings.system_prompt}\n\nVerified context:\n---\n${context}\n---`
     : CHAT_CONFIG.systemPrompt(context);
 
-  const apiKey = process.env.AI_API_KEY;
+  const provider = resolveProviderRuntime(aiSettings.provider);
 
-  if (!apiKey) {
+  if (!provider.apiKey) {
     console.log(`\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`);
-    console.log(`[DEV MODE] AI_API_KEY missing. Mocking response for: "${message}"`);
+    console.log(
+      `[DEV MODE] API key missing for ${provider.label}. Mocking response for: "${message}"`
+    );
     console.log(`━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n`);
     return {
-      reply: `[DEV MODE] This is a simulated response. To enable real AI responses, please add AI_API_KEY to your .env.local file. Received message: "${message}"`,
+      reply: `[DEV MODE] This is a simulated response. To enable real AI responses for ${provider.label}, please add its API key to your .env.local file. Received message: "${message}"`,
     };
   }
 
   try {
-    const response = await fetch(`${CHAT_CONFIG.provider.baseUrl}/chat/completions`, {
+    const response = await fetch(`${provider.baseUrl}/chat/completions`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${apiKey}`,
+        Authorization: `Bearer ${provider.apiKey}`,
       },
       body: JSON.stringify({
-        model: aiSettings.model || CHAT_CONFIG.provider.model,
+        model: aiSettings.model || provider.defaultModel,
         messages: [
           { role: "system", content: systemPrompt },
           { role: "user", content: message },
@@ -212,14 +233,14 @@ export async function requestAICompletion({ message, context, aiSettings }) {
 
     if (!response.ok) {
       const errorData = await response.json().catch(() => ({}));
-      throw new Error(errorData.error?.message || "AI provider API error");
+      throw new Error(errorData.error?.message || `${provider.label} API error`);
     }
 
     const data = await response.json();
     const reply = data?.choices?.[0]?.message?.content;
 
     if (!reply) {
-      throw new Error("Empty completion response from AI provider");
+      throw new Error(`Empty completion response from ${provider.label}`);
     }
 
     return { reply };

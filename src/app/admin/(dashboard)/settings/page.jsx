@@ -6,6 +6,10 @@ export const metadata = { title: "Settings | Admin" };
 
 export default async function AdminSettingsPage() {
   const aiSettings = await getAISettings();
+  const configuredProviders = {
+    naraya: Boolean(process.env.AI_API_KEY),
+    clouvia: Boolean(process.env.CLOUVIA_API_KEY),
+  };
 
   return (
     <div className="flex flex-col gap-10">
@@ -24,7 +28,10 @@ export default async function AdminSettingsPage() {
         </h2>
 
         <div className="p-5 bg-white/[0.02] border border-white/10 rounded-xl">
-          <AISettingsCard initialSettings={aiSettings} />
+          <AISettingsCard
+            initialSettings={aiSettings}
+            configuredProviders={configuredProviders}
+          />
         </div>
       </section>
 

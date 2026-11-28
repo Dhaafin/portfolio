@@ -2,6 +2,7 @@
 
 import { put } from "@vercel/blob";
 import { revalidatePath } from "next/cache";
+import { CHAT_CONFIG } from "@/config/chat.config.js";
 import { getAdminSession } from "@/lib/adminSession.js";
 import { updateAISettings } from "@/services/aiSettings.js";
 
@@ -12,11 +13,16 @@ export async function updateAISettingsAction(formData) {
 
   try {
     const is_enabled = formData.get("is_enabled") === "true";
+    const provider = formData.get("provider")?.toString() || "naraya";
     const model = formData.get("model")?.toString();
     const temperatureRaw = formData.get("temperature");
     const temperature =
       temperatureRaw !== null ? parseFloat(temperatureRaw.toString()) : 0.7;
     const system_prompt = formData.get("system_prompt")?.toString() || null;
+
+    if (!Object.prototype.hasOwnProperty.call(CHAT_CONFIG.providers, provider)) {
+      return { error: "Invalid AI provider" };
+    }
 
     if (!model || !model.trim()) {
       return { error: "Model name is required" };
@@ -24,6 +30,7 @@ export async function updateAISettingsAction(formData) {
 
     await updateAISettings({
       is_enabled,
+      provider,
       model,
       temperature,
       system_prompt,

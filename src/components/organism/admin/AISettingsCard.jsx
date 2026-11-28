@@ -6,10 +6,15 @@ import Spinner from "@/components/atoms/Spinner";
 import { updateAISettingsAction } from "@/app/admin/(dashboard)/settings/actions";
 import { CHAT_CONFIG } from "@/config/chat.config.js";
 
+const PROVIDERS = Object.values(CHAT_CONFIG.providers);
 const PRESET_MODELS = CHAT_CONFIG.presetModels;
 
-export default function AISettingsCard({ initialSettings }) {
+export default function AISettingsCard({
+  initialSettings,
+  configuredProviders = {},
+}) {
   const [isEnabled, setIsEnabled] = useState(initialSettings?.is_enabled ?? true);
+  const [provider, setProvider] = useState(initialSettings?.provider || "naraya");
   const [model, setModel] = useState(initialSettings?.model || "agnes-2.0-flash");
   const [customModel, setCustomModel] = useState(
     PRESET_MODELS.some((m) => m.id === initialSettings?.model) ? "" : initialSettings?.model || ""
@@ -20,6 +25,16 @@ export default function AISettingsCard({ initialSettings }) {
   const [temperature, setTemperature] = useState(initialSettings?.temperature ?? 0.7);
   const [statusMsg, setStatusMsg] = useState(null);
   const [isPending, startTransition] = useTransition();
+
+  const activeProviderConfig =
+    CHAT_CONFIG.providers[provider] || CHAT_CONFIG.providers.naraya;
+
+  const handleProviderChange = (nextProvider) => {
+    setProvider(nextProvider.id);
+    setModel(nextProvider.defaultModel);
+    setIsCustom(false);
+    setStatusMsg(null);
+  };
 
   const handleSave = (e) => {
     e.preventDefault();
@@ -33,6 +48,7 @@ export default function AISettingsCard({ initialSettings }) {
 
     const formData = new FormData();
     formData.append("is_enabled", isEnabled.toString());
+    formData.append("provider", provider);
     formData.append("model", activeModel);
     formData.append("temperature", temperature.toString());
 
@@ -83,6 +99,56 @@ export default function AISettingsCard({ initialSettings }) {
         </button>
       </div>
 
+      {/* AI Provider Switcher */}
+      <div className="flex flex-col gap-3">
+        <div className="flex items-center justify-between">
+          <label className="text-[10px] uppercase tracking-widest text-white/50 font-bold">
+            AI Provider
+          </label>
+          <span className="text-[10px] font-mono text-white/40">
+            Active: {activeProviderConfig.label}
+          </span>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          {PROVIDERS.map((item) => {
+            const selected = provider === item.id;
+            const hasKey = configuredProviders[item.id];
+            const endpointHost = item.baseUrl.replace(/^https?:\/\//, "");
+            return (
+              <button
+                key={item.id}
+                type="button"
+                aria-pressed={selected}
+                onClick={() => handleProviderChange(item)}
+                className={`flex flex-col text-left p-3.5 rounded-xl border transition-all cursor-pointer ${
+                  selected
+                    ? "bg-white/10 border-primary/60 shadow-[0_0_15px_rgba(167,139,250,0.15)]"
+                    : "bg-white/3 border-white/6 hover:bg-white/6 hover:border-white/15"
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2 w-full">
+                  <span className={`text-xs font-bold ${selected ? "text-white" : "text-white/80"}`}>
+                    {item.label}
+                  </span>
+                  {typeof hasKey === "boolean" && (
+                    <span
+                      className={`text-[10px] font-mono ${
+                        hasKey ? "text-emerald-400/80" : "text-amber-400/80"
+                      }`}
+                    >
+                      {hasKey ? "Key ready" : "Key missing"}
+                    </span>
+                  )}
+                </div>
+                <span className="text-[10px] font-mono text-white/35 mt-0.5">
+                  {endpointHost}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
       {/* Model Selection */}
       <div className="flex flex-col gap-3">
         <div className="flex items-center justify-between">
@@ -107,11 +173,11 @@ export default function AISettingsCard({ initialSettings }) {
               type="text"
               value={customModel}
               onChange={(e) => setCustomModel(e.target.value)}
-              placeholder="e.g. agnes-2.5-pro, meta-llama/llama-3-70b"
+              placeholder="e.g. agnes-2.5-pro, free-model, meta-llama/llama-3-70b"
               className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm font-mono text-white focus:outline-none focus:border-primary/50 transition-all"
             />
             <span className="text-[10px] text-white/30 ml-1">
-              Supports any model name routed by your Bynara router / OpenAI-compatible endpoint.
+              Supports any model ID routed by {activeProviderConfig.label}.
             </span>
           </div>
         ) : (

@@ -99,6 +99,7 @@ export const chatMessages = sqliteTable('chat_messages', {
 export const aiSettings = sqliteTable('ai_settings', {
   id: text('id').primaryKey().default('default'),
   is_enabled: integer('is_enabled', { mode: 'boolean' }).default(true),
+  provider: text('provider').notNull().default('naraya'),
   model: text('model').notNull().default('agnes-2.0-flash'),
   temperature: real('temperature').default(0.7),
   system_prompt: text('system_prompt'),
