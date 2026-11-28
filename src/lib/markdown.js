@@ -8,12 +8,25 @@ export function slugifyHeading(text = "") {
     .replace(/-+/g, "-");
 }
 
+export function createHeadingIdResolver() {
+  const seen = new Map();
+  let index = 0;
+
+  return function resolveHeadingId(text = "") {
+    index += 1;
+    const baseId = slugifyHeading(text) || `section-${index}`;
+    const count = seen.get(baseId) || 0;
+    seen.set(baseId, count + 1);
+    return count === 0 ? baseId : `${baseId}-${count + 1}`;
+  };
+}
+
 export function extractHeadings(markdown = "") {
   if (!markdown) return [];
 
   const lines = markdown.split("\n");
   const headings = [];
-  const seen = new Map();
+  const resolveId = createHeadingIdResolver();
   let inCodeFence = false;
 
   for (const rawLine of lines) {
@@ -36,12 +49,11 @@ export function extractHeadings(markdown = "") {
 
     if (!text) continue;
 
-    const baseId = slugifyHeading(text) || `section-${headings.length + 1}`;
-    const count = seen.get(baseId) || 0;
-    seen.set(baseId, count + 1);
-    const id = count === 0 ? baseId : `${baseId}-${count + 1}`;
-
-    headings.push({ id, level, text });
+    headings.push({
+      id: resolveId(text),
+      level,
+      text,
+    });
   }
 
   return headings;
