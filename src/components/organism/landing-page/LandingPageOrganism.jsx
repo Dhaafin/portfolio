@@ -1,4 +1,7 @@
 import HeroSection from "./hero/HeroSection";
+import EditorialReadingBand from "./editorial/EditorialReadingBand";
+import AboutEditorialSection from "./about/AboutEditorialSection";
+import EducationEditorialSection from "./education/EducationEditorialSection";
 import AboutSection from "./molecules/AboutSection";
 import { getLandingProjects } from "@/services/projects";
 import { getLandingExperiences } from "@/services/experiences";
@@ -14,6 +17,11 @@ const LandingPageOrganism = async () => {
   return (
     <div className="bg-background">
       <HeroSection />
+
+      <EditorialReadingBand>
+        <AboutEditorialSection />
+        <EducationEditorialSection />
+      </EditorialReadingBand>
 
       <section id="identity">
         <AboutSection

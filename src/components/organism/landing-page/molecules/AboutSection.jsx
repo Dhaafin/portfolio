@@ -1,19 +1,8 @@
 "use client";
 
-import { useRef, useState, memo } from "react";
-import {
-  motion,
-  useScroll,
-  useTransform,
-  AnimatePresence,
-} from "framer-motion";
+import { memo } from "react";
+import { motion } from "framer-motion";
 import Link from "next/link";
-import Image from "next/image";
-import Text from "@/components/atoms/Text";
-
-const CV_URL = "/cv";
-const smoothTransition = { duration: 0.2, ease: [0.23, 1, 0.32, 1] };
-const fastTransition = { duration: 0.05, ease: [0.23, 1, 0.32, 1] };
 
 // --- Sub-Components ---
 
@@ -67,67 +56,16 @@ const PrimaryCTA = memo(({ href, color, text }) => {
 });
 PrimaryCTA.displayName = "PrimaryCTA";
 
-const ViewAllLink = memo(({ href, color, text = "view full archive" }) => {
-  return (
-    <Link
-      href={href}
-      className="inline-flex items-center gap-3 text-[10px] font-black uppercase tracking-[0.35em] text-muted/50 hover:text-foreground transition-colors duration-500 group mt-8 md:mt-12"
-    >
-      <span
-        className="h-[1px] rounded-lg bg-linear-to-t from-w-8 transition-all duration-500 group-hover:w-16"
-        style={{ background: color }}
-      />
-      {text} <span style={{ color }}>↗</span>
-    </Link>
-  );
-});
-ViewAllLink.displayName = "ViewAllLink";
-
-// --- Main Component ---
+// --- Main Component (Remaining Legacy Sections: Projects, Experience, Certifications) ---
 
 export default function AboutSection({
   projects = [],
   experiences = [],
   certifications = [],
 }) {
-  const sectionRef = useRef(null);
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ["start end", "end start"],
-  });
-
-  const portraitY = useTransform(scrollYProgress, [0, 1], ["5%", "-5%"]);
-
-  // State for Project Hover image peek
-  const [hoveredProjectImage, setHoveredProjectImage] = useState(null);
-
-  // Hardcoded Education
-  const educations = [
-    {
-      degree: "Postgraduate Student S2",
-      institution: "Institut Teknologi Bandung",
-      status: "Currently",
-      color: "#60A5FA",
-      neon: "#3B82F6",
-      image: "/schools/itb.jpg",
-    },
-    {
-      degree: "Freshgraduate Student S1",
-      institution: "Universitas Pendidikan Indonesia",
-      status: "Completed",
-      color: "#EF4444",
-      neon: "#EF4444",
-      image: "/schools/isola.png",
-    },
-  ];
-
-  const springTransition = { type: "spring", stiffness: 300, damping: 30 };
-
   return (
     <section
-      id="identity"
-      ref={sectionRef}
-      className="relative bg-background overflow-hidden pb-24 md:pb-48 scroll-mt-32"
+      className="relative bg-background overflow-hidden pt-24 md:pt-32 pb-24 md:pb-48 scroll-mt-32"
     >
       {/* Background ambient glow */}
       <div className="absolute inset-0 pointer-events-none">
@@ -146,227 +84,6 @@ export default function AboutSection({
       </div>
 
       <div className="relative z-10 max-w-[1400px] mx-auto px-4 sm:px-12 md:px-24 lg:px-48">
-        {/* ── 1. HERO IDENTITY: Portrait + Intro ── */}
-        <div className="py-16 sm:py-24 md:py-36 grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-24 items-center">
-          {/* Left: Desktop Portrait */}
-          <motion.div
-            initial={{ opacity: 0, x: -40 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, margin: "-80px" }}
-            transition={{ duration: 1, ease: [0.23, 1, 0.32, 1] }}
-            className="relative hidden lg:block"
-          >
-            <motion.div
-              style={{ y: portraitY }}
-              className="relative w-full max-w-sm mx-auto lg:mx-0"
-            >
-              {/* Portrait Frame */}
-              <div className="relative aspect-[3/4] rounded-2xl overflow-hidden border border-white/5 bg-surface">
-                <Image
-                  src="/profile.png"
-                  alt="Dhaafin Portrait"
-                  fill
-                  className="object-cover transition-all duration-1000 ease-in-out"
-                  priority
-                />
-              </div>
-            </motion.div>
-          </motion.div>
-
-          {/* Right: Intro Text */}
-          <motion.div
-            initial={{ opacity: 0, x: 40 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, margin: "-80px" }}
-            transition={{ duration: 1, ease: [0.23, 1, 0.32, 1] }}
-            className="flex flex-col gap-8 w-full"
-          >
-            <div className="flex items-end justify-between gap-4">
-              <div className="min-w-0">
-                <Text
-                  as="h2"
-                  className="text-5xl sm:text-6xl md:text-7xl xl:text-8xl font-black lowercase tracking-tighter leading-none mb-2 truncate"
-                >
-                  dhaafin<span className="text-accent">.</span>
-                </Text>
-                <p className="text-[9px] sm:text-[10px] font-black uppercase tracking-[0.3em] sm:tracking-[0.4em] text-muted/40 truncate">
-                  Software Engineer & Creative Developer
-                </p>
-              </div>
-
-              {/* Mobile Portrait (Editorial Row) */}
-              <div className="lg:hidden relative w-12 sm:w-16 md:w-20 aspect-[3/4] rounded-lg overflow-hidden border border-white/10 shrink-0 mb-1 shadow-2xl">
-                <Image
-                  src="/profile.png"
-                  alt="Dhaafin Portrait"
-                  fill
-                  className="object-cover"
-                  priority
-                />
-              </div>
-            </div>
-
-            <div className="flex flex-col gap-4">
-              <Text className="text-lg md:text-xl text-muted/70 font-medium leading-relaxed">
-                i build things that live on the internet. full-stack developer
-                focused on crafting premium digital experiences that feel alive.
-              </Text>
-              <Text className="text-lg md:text-xl text-muted/70 font-medium leading-relaxed">
-                currently obsessed with the intersection of data architecture
-                and expressive UI. if it scrolls, it should be beautiful.
-              </Text>
-            </div>
-
-            {/* CV Download */}
-            <motion.a
-              href={CV_URL}
-              download="dhaafin-cv.pdf"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="group inline-flex items-center gap-4 self-start mt-2"
-              initial={{ opacity: 0, y: 12 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{
-                duration: 0.8,
-                delay: 0.3,
-                ease: [0.16, 1, 0.3, 1],
-              }}
-            >
-              <div className="flex items-center gap-3 px-5 py-3 rounded-full border border-white/10 bg-white/[0.02] group-hover:border-accent/40 group-hover:bg-accent/5 transition-all duration-500">
-                <motion.svg
-                  width="13"
-                  height="13"
-                  viewBox="0 0 13 13"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  className="text-white/30 group-hover:text-accent transition-colors duration-500"
-                  animate={{ y: [0, 2, 0] }}
-                  transition={{
-                    duration: 2,
-                    repeat: Infinity,
-                    ease: "easeInOut",
-                  }}
-                >
-                  <path
-                    d="M6.5 1v7M6.5 8L4 5.5M6.5 8L9 5.5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                  <path d="M1 11h11" strokeLinecap="round" />
-                </motion.svg>
-                <span className="text-[10px] font-black uppercase tracking-[0.25em] text-white/40 group-hover:text-white/80 transition-colors duration-300">
-                  Download CV
-                </span>
-              </div>
-            </motion.a>
-          </motion.div>
-        </div>
-
-        {/* ── DIVIDER ── */}
-        <motion.div
-          initial={{ scaleX: 0 }}
-          whileInView={{ scaleX: 1 }}
-          viewport={{ once: true }}
-          transition={{ duration: 1.2, ease: [0.23, 1, 0.32, 1] }}
-          className="h-[1px] my-16 origin-left"
-          style={{
-            background:
-              "linear-gradient(90deg, hsla(217,91%,60%,0.3), transparent)",
-          }}
-        />
-
-        {/* ── 2. EDUCATION: Academic Foundation ── */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-100px" }}
-          transition={{ duration: 0.8 }}
-          className="mb-32"
-        >
-          <SectionHeader kicker="EDUCATION" title="Academic Background" color="#34D399" />
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-16">
-            {educations.map((edu, i) => (
-              <div
-                key={i}
-                className="group relative overflow-hidden rounded-[2.5rem] border border-white/5 bg-surface hover:border-white/20 transition-colors duration-200"
-              >
-                {/* Neon Light Top Border */}
-                <div
-                  className="absolute top-0 left-0 right-0 h-[2px] z-20 opacity-30 group-hover:opacity-100 transition-opacity duration-150 ease-out"
-                  style={{
-                    background: `linear-gradient(90deg, transparent, ${edu.neon}, transparent)`,
-                    boxShadow: `0 0 15px ${edu.neon}`,
-                  }}
-                />
-
-                {/* Ambient Neon Flare */}
-                <div
-                  className="absolute -top-24 -left-24 w-48 h-48 rounded-full blur-[80px] opacity-0 group-hover:opacity-20 transition-opacity duration-150 ease-out"
-                  style={{ backgroundColor: edu.neon }}
-                />
-
-                {/* Background Image with luxury overlay */}
-                <div className="absolute inset-0 -z-10 overflow-hidden">
-                  <div className="h-full w-full opacity-40 group-hover:opacity-70 scale-100 group-hover:scale-105 transition-all duration-150 ease-out">
-                    <Image
-                      src={edu.image}
-                      alt={edu.institution}
-                      fill
-                      sizes="(max-width: 768px) 100vw, 50vw"
-                      className="object-cover"
-                      priority={i < 2}
-                    />
-                  </div>
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/25 to-transparent" />
-                </div>
-
-                <div className="relative p-6 sm:p-8 md:p-10 lg:p-12 flex flex-col min-h-[200px] sm:min-h-[260px] md:min-h-[320px] justify-between">
-                  <div>
-                    <div className="flex items-center gap-4 mb-8">
-                      <div className="h-[1px] w-6 bg-white/20" />
-                      <span className="text-[10px] font-black uppercase tracking-[0.4em] text-white/30">
-                        {edu.status}
-                      </span>
-                    </div>
-
-                    <h3 className="font-[family-name:var(--font-cormorant)] text-2xl sm:text-3xl md:text-5xl lg:text-6xl text-white/90 leading-[1.1] mb-6 italic font-medium">
-                      {edu.degree}
-                    </h3>
-                  </div>
-
-                  <div className="flex flex-col gap-2">
-                    <p className="text-[11px] font-black uppercase tracking-[0.5em] text-white/20 mb-1">
-                      Institution
-                    </p>
-                    <p className="text-lg md:text-xl font-bold tracking-tight text-white/60">
-                      {edu.institution}
-                    </p>
-                  </div>
-
-                  {/* Decorative corner accent */}
-                  <motion.div
-                    className="absolute top-10 right-10"
-                    initial={{ opacity: 0.1 }}
-                    whileHover={{ opacity: 0.3 }}
-                    transition={smoothTransition}
-                  >
-                    <svg
-                      width="40"
-                      height="40"
-                      viewBox="0 0 40 40"
-                      fill="none"
-                      xmlns="http://www.w3.org/2000/svg"
-                    >
-                      <path d="M0 1H39V40" stroke="white" strokeWidth="2" />
-                    </svg>
-                  </motion.div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </motion.div>
 
         {/* ── 3. PROJECTS: The Showcase ("The Ledger") ── */}
         <motion.div
