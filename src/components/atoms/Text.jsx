@@ -17,38 +17,21 @@ const TONE_CLASSES = {
   inherit: "",
 };
 
-const LEGACY_FONT_CLASSES = {
-  poppins: "font-poppins",
-  inter: "font-inter",
-  jost: "font-sans",
-};
-
 export default function Text({
   as: Component = "p",
-  variant,
+  variant = "body-md",
   tone,
-  font,
   tabular = false,
   className = "",
   children,
   ...rest
 }) {
-  const classes = (
-    variant
-      ? [
-          VARIANT_CLASSES[variant],
-          tone ? TONE_CLASSES[tone] : "",
-          tabular ? "tabular-nums" : "",
-          className,
-        ]
-      : [
-          "text-base leading-relaxed",
-          LEGACY_FONT_CLASSES[font] || "font-sans",
-          tone ? TONE_CLASSES[tone] : "",
-          tabular ? "tabular-nums" : "",
-          className,
-        ]
-  )
+  const classes = [
+    VARIANT_CLASSES[variant] || VARIANT_CLASSES["body-md"],
+    tone ? TONE_CLASSES[tone] : "",
+    tabular ? "tabular-nums" : "",
+    className,
+  ]
     .filter(Boolean)
     .join(" ");
 

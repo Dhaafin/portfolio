@@ -2,7 +2,7 @@
 @source "../**/*.{js,jsx,ts,tsx}";
 
 @theme inline {
-  --font-sans: var(--font-jost), "Inter", system-ui, sans-serif;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
   --font-display: var(--font-newsreader), Georgia, serif;
   --font-headline: var(--font-newsreader), Georgia, serif;
   --font-body: var(--font-inter), system-ui, sans-serif;
@@ -10,15 +10,6 @@
 }
 
 @theme {
-  /* Legacy tokens (kept intact for untouched pages & /admin) */
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-accent: var(--accent);
-  --color-muted: var(--muted);
-  --color-border: var(--border);
-
-  --radius-xl: 1.5rem;
-
   /* Editorial Paper — Color Tokens */
   --color-light-primary: #1a1a19;
   --color-light-on-primary: #faf9f6;
@@ -101,70 +92,23 @@
 }
 
 :root {
-  /* Legacy Luxury Midnight Blue Palette (untouched routes & /admin) */
-  --background: hsl(222 47% 4%);
-  --foreground: hsl(210 40% 98%);
-  --muted: hsl(215 20% 65%);
-  --accent: hsl(217 91% 60%);
-  --border: hsla(217, 91%, 60%, 0.1);
-
   /* Editorial Paper layout metrics (44px top + 28px line + 24px bottom + 1px border) */
   --editorial-header-desktop-h: 97px;
 }
 
-/* Force dark mode behavior as default for luxury nonchalance */
-@media (prefers-color-scheme: light) {
-  :root {
-    --background: hsl(222 47% 4%);
-    --foreground: hsl(210 40% 98%);
-  }
-}
-
 @layer base {
   * {
-    border-color: var(--border);
+    border-color: var(--color-light-outline-variant);
   }
-}
 
-body {
-  background-color: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-sans);
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
+  body {
+    background-color: var(--color-light-surface);
+    color: var(--color-light-on-surface);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
 
-/* Antigravity Aesthetics */
-.glass {
-  background: hsla(222, 47%, 7%, 0.4);
-  backdrop-filter: blur(20px);
-  border: 1px solid var(--border);
-}
-
-.text-damp {
-  opacity: 0.6;
-  letter-spacing: -0.02em;
-}
-
-.bg-blob {
-  background: radial-gradient(circle at center, hsla(217, 91%, 60%, 0.15) 0%, transparent 70%);
-}
-
-@keyframes marquee {
-  0% { transform: translateX(0%); }
-  100% { transform: translateX(-50%); }
-}
-
-.animate-marquee {
-  animation: marquee 30s linear infinite;
-}
-
-.pause-on-hover:hover {
-  animation-play-state: paused;
-}
-
-/* Custom Scrollbar for Luxury Nonchalance */
-@layer base {
   ::-webkit-scrollbar {
     width: 6px;
     height: 6px;
@@ -175,30 +119,19 @@ body {
   }
 
   ::-webkit-scrollbar-thumb {
-    background: hsla(215, 20%, 65%, 0.2);
-    border-radius: 10px;
+    background: var(--color-light-outline);
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    background: hsla(217, 91%, 60%, 0.4);
+    background: var(--color-light-muted);
   }
 
-  /* Remove Arrows */
   ::-webkit-scrollbar-button {
     display: none;
   }
 
-  /* Firefox Support */
   * {
     scrollbar-width: thin;
-    scrollbar-color: hsla(215, 20%, 65%, 0.2) transparent;
-  }
-
-  .no-scrollbar::-webkit-scrollbar {
-    display: none;
-  }
-  .no-scrollbar {
-    -ms-overflow-style: none;
-    scrollbar-width: none;
+    scrollbar-color: var(--color-light-outline) transparent;
   }
 }

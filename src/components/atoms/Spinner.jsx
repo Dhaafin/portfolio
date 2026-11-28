@@ -10,23 +10,17 @@ const TONE_CLASSES = {
   light: "border-light-outline-variant border-t-light-on-surface",
   dark: "border-dark-outline-variant border-t-dark-on-surface",
   muted: "border-light-outline-variant border-t-light-muted",
-  /* Backwards-compatible aliases for /admin & chat */
-  primary: "border-dark-outline-variant border-t-dark-on-surface",
-  white: "border-white/15 border-t-white",
-  black: "border-light-outline-variant border-t-light-on-surface",
 };
 
 export default function Spinner({
   size = "md",
-  tone,
-  color = "primary",
+  tone = "light",
   className = "",
 }) {
-  const resolvedTone = tone || color;
   const classes = [
     "inline-block rounded-full animate-spin",
     SIZE_CLASSES[size] || SIZE_CLASSES.md,
-    TONE_CLASSES[resolvedTone] || TONE_CLASSES.light,
+    TONE_CLASSES[tone] || TONE_CLASSES.light,
     className,
   ]
     .filter(Boolean)
