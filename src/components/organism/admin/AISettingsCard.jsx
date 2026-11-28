@@ -4,13 +4,9 @@ import { useState, useTransition } from "react";
 import Text from "@/components/atoms/Text";
 import Spinner from "@/components/atoms/Spinner";
 import { updateAISettingsAction } from "@/app/admin/(dashboard)/settings/actions";
+import { CHAT_CONFIG } from "@/config/chat.config.js";
 
-const PRESET_MODELS = [
-  { id: "agnes-2.0-flash", label: "Agnes 2.0 Flash (Default / Fast)" },
-  { id: "gpt-4o-mini", label: "GPT-4o Mini (OpenAI)" },
-  { id: "gemini-1.5-flash", label: "Gemini 1.5 Flash (Google)" },
-  { id: "claude-3-5-haiku", label: "Claude 3.5 Haiku (Anthropic)" },
-];
+const PRESET_MODELS = CHAT_CONFIG.presetModels;
 
 export default function AISettingsCard({ initialSettings }) {
   const [isEnabled, setIsEnabled] = useState(initialSettings?.is_enabled ?? true);

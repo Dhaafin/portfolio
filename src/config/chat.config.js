@@ -1,15 +1,27 @@
 export const CHAT_CONFIG = {
+  // Owner email (unlimited chat quota & API alert recipient)
+  ownerEmail: "dhaafinm@gmail.com",
+
   // Model Settings
   provider: {
     baseUrl: "https://router.bynara.id/v1",
     model: "agnes-2.0-flash",
     temperature: 0.7,
   },
-  
-  // Rate Gating Limits
+
+  // Preset Models (shared between admin UI and server)
+  presetModels: [
+    { id: "agnes-2.0-flash", label: "Agnes 2.0 Flash (Default / Fast)" },
+    { id: "gpt-4o-mini", label: "GPT-4o Mini (OpenAI)" },
+    { id: "gemini-1.5-flash", label: "Gemini 1.5 Flash (Google)" },
+    { id: "claude-3-5-haiku", label: "Claude 3.5 Haiku (Anthropic)" },
+  ],
+
+  // Rate Gating Limits & OTP TTL
   limits: {
     freeQueriesPerIp: 3,
     authQueriesPerEmail: 10,
+    otpExpiryMs: 5 * 60 * 1000,
   },
 
   // Suggested Questions Pool (used by the widget)

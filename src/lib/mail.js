@@ -1,5 +1,22 @@
 import nodemailer from "nodemailer";
 
+let cachedTransporter = null;
+
+function getTransporter() {
+  if (!cachedTransporter) {
+    cachedTransporter = nodemailer.createTransport({
+      host: "smtp.gmail.com",
+      port: 465,
+      secure: true,
+      auth: {
+        user: process.env.GMAIL_USER,
+        pass: process.env.GMAIL_PASS,
+      },
+    });
+  }
+  return cachedTransporter;
+}
+
 export async function sendMail({ to, subject, html }) {
   if (!process.env.GMAIL_USER || !process.env.GMAIL_PASS) {
     console.log(`\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`);
@@ -9,20 +26,10 @@ export async function sendMail({ to, subject, html }) {
     return { success: true, dev: true };
   }
 
-  const transporter = nodemailer.createTransport({
-    host: "smtp.gmail.com",
-    port: 465,
-    secure: true,
-    auth: {
-      user: process.env.GMAIL_USER,
-      pass: process.env.GMAIL_PASS
-    }
-  });
-
-  return transporter.sendMail({
+  return getTransporter().sendMail({
     from: `"Portfolio Chatbot" <${process.env.GMAIL_USER}>`,
     to,
     subject,
-    html
+    html,
   });
 }

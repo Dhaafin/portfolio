@@ -1,5 +1,17 @@
 const encoder = new TextEncoder();
 
+export const ADMIN_COOKIE_NAME = "admin_session";
+export const SESSION_TTL_SECONDS = 7 * 24 * 3600; // 7 days
+
+const CHATBOT_DEV_FALLBACK_SECRET = "chatbotDefaultFallbackSecret99";
+
+export function getAuthSecret({ allowFallback = false } = {}) {
+  if (process.env.ADMIN_SECRET_KEY) {
+    return process.env.ADMIN_SECRET_KEY;
+  }
+  return allowFallback ? CHATBOT_DEV_FALLBACK_SECRET : null;
+}
+
 async function getCryptoKey(secret) {
   return await crypto.subtle.importKey(
     "raw",
@@ -29,7 +41,11 @@ function base64UrlDecode(str) {
 }
 
 // Signs a JWT payload using HMAC SHA-256 (Edge compatible)
-export async function signJWT(payload, secret, expiresInSeconds = 7 * 24 * 3600) {
+export async function signJWT(payload, secret, expiresInSeconds = SESSION_TTL_SECONDS) {
+  if (!secret) {
+    throw new Error("JWT secret is not configured");
+  }
+
   const header = { alg: "HS256", typ: "JWT" };
   const exp = Math.floor(Date.now() / 1000) + expiresInSeconds;
   const fullPayload = { ...payload, exp };
@@ -57,6 +73,8 @@ export async function signJWT(payload, secret, expiresInSeconds = 7 * 24 * 3600)
 
 // Verifies a JWT token using HMAC SHA-256 (Edge compatible)
 export async function verifyJWT(token, secret) {
+  if (!token || !secret) return null;
+
   try {
     const parts = token.split(".");
     if (parts.length !== 3) return null;
@@ -93,6 +111,10 @@ export async function verifyJWT(token, secret) {
 
 // PBKDF2 Salted Hashing helper (Standard High-Security)
 export async function hashPassword(password, salt) {
+  if (!salt) {
+    throw new Error("Password salt is not configured");
+  }
+
   const passwordKey = await crypto.subtle.importKey(
     "raw",
     encoder.encode(password),

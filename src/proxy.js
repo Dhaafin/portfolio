@@ -1,13 +1,13 @@
 import { NextResponse } from "next/server";
-import { verifyJWT } from "./lib/auth.js";
+import { ADMIN_COOKIE_NAME, getAuthSecret, verifyJWT } from "./lib/auth.js";
 
 export async function proxy(request) {
   const { pathname } = request.nextUrl;
   const isAdminRoute = pathname.startsWith("/admin");
   const isLoginPage = pathname === "/admin/login";
 
-  const token = request.cookies.get("admin_session")?.value;
-  const session = token ? await verifyJWT(token, process.env.ADMIN_SECRET_KEY) : null;
+  const token = request.cookies.get(ADMIN_COOKIE_NAME)?.value;
+  const session = token ? await verifyJWT(token, getAuthSecret()) : null;
 
   // Unauthenticated → block all /admin/* except /admin/login
   if (isAdminRoute && !isLoginPage && !session) {

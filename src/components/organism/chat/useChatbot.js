@@ -186,7 +186,7 @@ export default function useChatbot() {
         setToken(data.token);
         setNeedsVerification(false);
         setOtpSent(false);
-        const successContent = email === "dhaafinm@gmail.com"
+        const successContent = email.trim().toLowerCase() === CHAT_CONFIG.ownerEmail
           ? "verification successful. you have unlocked unlimited queries."
           : `verification successful. you have unlocked ${CHAT_CONFIG.limits.authQueriesPerEmail} more queries.`;
         setMessages(prev => [...prev, { role: "assistant", content: successContent }]);

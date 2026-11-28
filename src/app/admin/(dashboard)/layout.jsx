@@ -1,13 +1,10 @@
-import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { verifyJWT } from "@/lib/auth.js";
+import { getAdminSession } from "@/lib/adminSession.js";
 import AdminSidebar from "@/components/organism/admin/AdminSidebar";
 import { logout } from "../login/actions";
 
 export default async function AdminLayout({ children }) {
-  const cookieStore = await cookies();
-  const token = cookieStore.get("admin_session")?.value;
-  const session = token ? await verifyJWT(token, process.env.ADMIN_SECRET_KEY) : null;
+  const session = await getAdminSession();
 
   // Redirect to login if not authenticated
   if (!session) {
