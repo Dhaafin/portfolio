@@ -105,3 +105,22 @@ export const aiSettings = sqliteTable('ai_settings', {
   system_prompt: text('system_prompt'),
   updated_at: text('updated_at').default(sql`(CURRENT_TIMESTAMP)`)
 });
+
+export const writingDrafts = sqliteTable('writing_drafts', {
+  project_id: text('project_id').primaryKey(),
+  content: text('content').notNull(),
+  updated_at: text('updated_at').default(sql`(CURRENT_TIMESTAMP)`)
+});
+
+export const writingProposals = sqliteTable('writing_proposals', {
+  id: text('id').primaryKey(),
+  project_id: text('project_id').notNull(),
+  kind: text('kind').notNull(),
+  target_heading: text('target_heading'),
+  title: text('title').notNull(),
+  rationale: text('rationale').notNull(),
+  proposed_markdown: text('proposed_markdown'),
+  status: text('status').notNull().default('pending'),
+  created_at: text('created_at').default(sql`(CURRENT_TIMESTAMP)`),
+  resolved_at: text('resolved_at')
+});

@@ -11,6 +11,7 @@ import {
   updateProjectDetails,
   updateProjectRecord,
 } from "@/services/projects.js";
+import { clearWorkingDraft } from "@/services/writing.js";
 
 function parseProjectFormData(formData) {
   const technologiesRaw = formData.get("technologies");
@@ -134,6 +135,7 @@ export async function saveProjectStory(id, details) {
 
   try {
     await updateProjectDetails(id, details?.trim() ? details : null);
+    await clearWorkingDraft(id);
   } catch (error) {
     console.error("Error saving project story:", error);
     return { error: error.message };
