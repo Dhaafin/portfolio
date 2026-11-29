@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useImperativeHandle, useRef, useState } from "react";
 import { useEditor, EditorContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import Image from "@tiptap/extension-image";
@@ -24,6 +24,7 @@ export default function MarkdownEditor({
   minHeightClass = "min-h-[280px]",
   headerAction,
   editorContainerRef,
+  editorApiRef,
 }) {
   const [mode, setMode] = useState("visual");
   const [sourceDraft, setSourceDraft] = useState(value || "");
@@ -66,6 +67,23 @@ export default function MarkdownEditor({
       onChange?.(nextMarkdown);
     },
   });
+
+  useImperativeHandle(
+    editorApiRef,
+    () => ({
+      setMarkdown(nextMarkdown) {
+        const normalized = nextMarkdown || "";
+        setSourceDraft(normalized);
+        if (editor) {
+          editor.commands.setContent(normalized, {
+            contentType: "markdown",
+            emitUpdate: false,
+          });
+        }
+      },
+    }),
+    [editor]
+  );
 
   const currentMarkdown = mode === "source" ? sourceDraft : value || sourceDraft;
   const stats = estimateReadingStats(currentMarkdown);

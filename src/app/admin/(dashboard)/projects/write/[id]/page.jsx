@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { getProjectById } from "@/services/projects.js";
+import { listWritingProposals } from "@/services/writing.js";
 import {
   saveProjectStory,
   uploadImageAction,
@@ -19,6 +20,10 @@ export default async function WriteProjectPage({ params }) {
     notFound();
   }
 
+  const pendingProposals = await listWritingProposals(id, {
+    status: "pending",
+  });
+
   const meta = [project.year, project.role, project.project_type]
     .filter(Boolean)
     .join(" · ");
@@ -27,6 +32,7 @@ export default async function WriteProjectPage({ params }) {
 
   return (
     <WriteStudio
+      projectId={id}
       title={project.title}
       meta={meta}
       backHref="/admin/projects"
@@ -34,6 +40,7 @@ export default async function WriteProjectPage({ params }) {
       editHref={`/admin/projects/edit/${id}`}
       editLabel="Edit metadata"
       initialValue={project.details || ""}
+      initialPendingProposals={pendingProposals}
       onSave={handleSave}
       onUploadImage={uploadImageAction}
       placeholder="Write the story, architecture decisions, and outcomes…"

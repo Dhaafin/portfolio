@@ -80,3 +80,183 @@ export function estimateReadingStats(markdown = "") {
   const minutes = Math.max(1, Math.ceil(words / 220));
   return { words, minutes };
 }
+
+function normalizeNewlines(text = "") {
+  return (text || "").replace(/\r\n/g, "\n");
+}
+
+function cleanHeadingLabel(rawText = "") {
+  return rawText
+    .replace(/\s+#+\s*$/, "")
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+    .replace(/[*_`~]/g, "")
+    .trim();
+}
+
+export function parseMarkdownSections(markdown = "") {
+  const normalized = normalizeNewlines(markdown);
+  const lines = normalized ? normalized.split("\n") : [];
+  const sections = [];
+  const resolveId = createHeadingIdResolver();
+
+  let inCodeFence = false;
+  const headingIndices = [];
+
+  for (let i = 0; i < lines.length; i += 1) {
+    const trimmed = lines[i].trim();
+    if (trimmed.startsWith("```") || trimmed.startsWith("~~~")) {
+      inCodeFence = !inCodeFence;
+      continue;
+    }
+    if (inCodeFence) continue;
+
+    const match = trimmed.match(/^(#{2,3})\s+(.+)$/);
+    if (!match) continue;
+
+    const heading = cleanHeadingLabel(match[2]);
+    if (!heading) continue;
+
+    headingIndices.push({
+      lineIndex: i,
+      level: match[1].length,
+      heading,
+      id: resolveId(heading),
+      headingLine: lines[i],
+    });
+  }
+
+  const firstHeadingLine =
+    headingIndices.length > 0 ? headingIndices[0].lineIndex : lines.length;
+  const introLines = lines.slice(0, firstHeadingLine);
+
+  sections.push({
+    id: "intro",
+    level: 0,
+    heading: "Intro",
+    headingLine: null,
+    startLine: 0,
+    endLine: firstHeadingLine,
+    body: introLines.join("\n").trim(),
+  });
+
+  for (let idx = 0; idx < headingIndices.length; idx += 1) {
+    const current = headingIndices[idx];
+    const nextStart =
+      idx + 1 < headingIndices.length
+        ? headingIndices[idx + 1].lineIndex
+        : lines.length;
+    const bodyLines = lines.slice(current.lineIndex + 1, nextStart);
+
+    sections.push({
+      id: current.id,
+      level: current.level,
+      heading: current.heading,
+      headingLine: current.headingLine,
+      startLine: current.lineIndex,
+      endLine: nextStart,
+      body: bodyLines.join("\n").trim(),
+    });
+  }
+
+  return sections;
+}
+
+function findMatchingSection(sections, targetHeading = "") {
+  const rawTarget = (targetHeading || "").trim();
+  if (!rawTarget) return null;
+
+  const normalizedTarget = rawTarget.toLowerCase();
+  const slugTarget = slugifyHeading(rawTarget);
+
+  if (normalizedTarget === "intro" || slugTarget === "intro") {
+    return sections.find((s) => s.level === 0) || null;
+  }
+
+  return (
+    sections.find(
+      (s) =>
+        s.level > 0 &&
+        (s.heading.toLowerCase() === normalizedTarget ||
+          s.id === slugTarget ||
+          slugifyHeading(s.heading) === slugTarget)
+    ) || null
+  );
+}
+
+function joinBlocks(blocks) {
+  return blocks
+    .map((block) => block.trim())
+    .filter(Boolean)
+    .join("\n\n");
+}
+
+export function applyProposalToMarkdown(markdown = "", proposal = {}) {
+  const normalized = normalizeNewlines(markdown);
+  const kind = proposal.kind;
+  const proposed = normalizeNewlines(proposal.proposed_markdown || "").trim();
+
+  if (!proposed) {
+    return {
+      ok: false,
+      error: "This proposal does not include Markdown content to apply.",
+    };
+  }
+
+  if (kind === "replace_draft") {
+    return { ok: true, markdown: proposed, matchedHeading: null };
+  }
+
+  if (kind === "append_section") {
+    return {
+      ok: true,
+      markdown: joinBlocks([normalized, proposed]),
+      matchedHeading: null,
+    };
+  }
+
+  const lines = normalized ? normalized.split("\n") : [];
+  const sections = parseMarkdownSections(normalized);
+  const match = findMatchingSection(sections, proposal.target_heading);
+
+  if (!match) {
+    return {
+      ok: false,
+      error: `Could not find section "${proposal.target_heading || ""}" in the current draft. It may have been renamed or removed.`,
+    };
+  }
+
+  const before = lines.slice(0, match.startLine).join("\n").trim();
+  const after = lines.slice(match.endLine).join("\n").trim();
+
+  if (kind === "insert_after_heading") {
+    const existingSection = lines
+      .slice(match.startLine, match.endLine)
+      .join("\n")
+      .trim();
+
+    return {
+      ok: true,
+      markdown: joinBlocks([before, existingSection, proposed, after]),
+      matchedHeading: match.heading,
+    };
+  }
+
+  if (kind === "replace_section") {
+    const startsWithHeading = /^#{2,3}\s+/.test(proposed);
+    const replacement =
+      match.level > 0 && !startsWithHeading && match.headingLine
+        ? `${match.headingLine}\n\n${proposed}`
+        : proposed;
+
+    return {
+      ok: true,
+      markdown: joinBlocks([before, replacement, after]),
+      matchedHeading: match.heading,
+    };
+  }
+
+  return {
+    ok: false,
+    error: `Unsupported proposal kind "${kind}".`,
+  };
+}
