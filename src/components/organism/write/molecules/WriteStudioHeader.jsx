@@ -15,6 +15,10 @@ export default function WriteStudioHeader({
   isSaving,
   savedLabel,
   onSave,
+  showCoWriteToggle = false,
+  isCoWriteOpen = false,
+  pendingProposalCount = 0,
+  onToggleCoWrite,
 }) {
   return (
     <header className="pb-lg border-b border-light-outline-variant flex flex-col gap-md">
@@ -56,7 +60,7 @@ export default function WriteStudioHeader({
           )}
         </div>
 
-        <div className="flex items-center gap-md shrink-0">
+        <div className="flex flex-wrap items-center gap-md shrink-0">
           <Text
             as="span"
             variant="body-sm"
@@ -69,6 +73,23 @@ export default function WriteStudioHeader({
                 ? "Unsaved changes"
                 : savedLabel || "Saved"}
           </Text>
+
+          {showCoWriteToggle && (
+            <Button
+              type="button"
+              variant={isCoWriteOpen ? "solid" : "outline"}
+              tone="light"
+              size="sm"
+              onClick={onToggleCoWrite}
+              aria-pressed={isCoWriteOpen}
+            >
+              {pendingProposalCount > 0
+                ? `Co-write (${pendingProposalCount})`
+                : isCoWriteOpen
+                  ? "Co-write · On"
+                  : "Co-write"}
+            </Button>
+          )}
 
           <Button
             type="button"
